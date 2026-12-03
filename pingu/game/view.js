@@ -1,4 +1,4 @@
-/* ===== 03-view.js : la « caméra » = ce qui défile (la fenêtre ou un conteneur) =====
+/* ===== view.js : la « caméra » = ce qui défile (la fenêtre ou un conteneur) =====
    Beaucoup de pages modernes ne font pas défiler la fenêtre mais une <div> en overflow: auto.
    Toutes les coordonnées du jeu sont exprimées dans le repère du contenu qui défile. */
 (function () {

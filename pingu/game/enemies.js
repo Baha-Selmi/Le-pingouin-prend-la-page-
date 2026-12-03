@@ -1,9 +1,9 @@
-/* ===== 07-enemies.js : mots corrompus et boss final « kernel_panic.exe » ===== */
+/* ===== enemies.js : mots échappés et boss final, le Bug de l'an 2000 ===== */
 (function () {
   'use strict';
   const P = window.PinguKPS;
 
-  /* ---------- Mots corrompus : de vrais mots arrachés au texte de la page ---------- */
+  /* ---------- Mots échappés : de vrais mots arrachés au texte de la page ---------- */
   const WORD_RE = /[A-Za-zÀ-ÖØ-öø-ÿ]{5,14}/g;
   const NO_STEAL = '.pingu-ui, script, style, noscript, textarea, select, option, button, code, pre, kbd, samp, a, label, svg, del, summary, h1, [contenteditable], [data-pingu="none"], [data-pingu-words="off"]';
 
@@ -101,7 +101,6 @@
       }
       if (pg.dead || pg.warp > 0 || !P.overlap(pg, e, 3)) continue;
       if (pg.slide || pg.dive) P.defeatEnemy(e);
-      else if (s.shieldOn) { P.defeatEnemy(e); P.shieldBlock(pg); }
       else if (pg.vyPre > 0 && pg.prevBottom <= e.y + 12) {
         P.defeatEnemy(e);
         Object.assign(pg, { vy: -P.cfg.stompV, ground: null, flaps: 1, jumpHeld: false });
@@ -115,11 +114,12 @@
     if (!e.alive) return;
     e.alive = false;
     P.state.restored++;
+    P.state.stats.stomps++;
     if (!silent) {
       P.addScore(100, e.x + e.w / 2, e.y);
       P.sfx('restore');
       P.burst(e.x + e.w / 2, e.y + e.h / 2, '#2ec27e', 8);
-      P.tip('restore', e.hole ? 'Mot restauré ! Il retourne à sa place dans le texte.' : 'Mot restauré !');
+      P.tip('restore', e.hole ? 'Le mot retourne à sa place dans sa phrase !' : 'Mot remis à sa place !');
     }
     const el = e.el;
     el.classList.add('is-fixing');
@@ -137,11 +137,11 @@
     P.updateHUD();
   };
 
-  /* ---------- Boss final : kernel_panic.exe ----------
-     Quand le drapeau est complet, le noyau se réveille : il vole le <h1> de la page lettre par lettre,
-     garde le terminal et lance ses lettres sur Pingu. Sa vie est une vraie <progress>. */
+  /* ---------- Boss final : le Bug de l'an 2000 ----------
+     Quand les 5 lettres sont trouvées, il vole le <h1> de la page lettre par lettre, garde la sauvegarde
+     et lance ses lettres sur Pingu. 3 sauts sur la tête le battent. Sa vie est une vraie <progress>. */
   P.spawnBoss = function () {
-    const s = P.state, t = P.term;
+    const s = P.state, t = P.disk;
     if (!P.cfg.boss || s.boss || !t || s.won) return;
     let h1 = P.view.root().querySelector('h1');
     if (h1 && (h1.closest('.pingu-ui') || P.isHidden(h1))) h1 = null;
@@ -151,13 +151,13 @@
     const letters = Array.from(text.toUpperCase());
     if (h1) P.addClass(h1, 'pingu-stolen');
     const el = P.$('div', 'pg-boss',
-      '<div class="pg-boss-bar"><span>kernel_panic.exe</span><progress max="' + P.cfg.bossHp + '" value="' + P.cfg.bossHp + '"></progress></div>' +
+      '<div class="pg-boss-bar"><span>BUG2000.EXE</span><progress max="' + P.cfg.bossHp + '" value="' + P.cfg.bossHp + '"></progress></div>' +
       '<div class="pg-boss-word">' + letters.map((ch, i) => '<span style="--i:' + i + '">' + (ch === ' ' ? '&nbsp;' : P.esc(ch)) + '</span>').join('') + '</div>');
     P.root.appendChild(el);
     const w = el.offsetWidth || 200, h = el.offsetHeight || 60;
     const b = s.boss = {
       el, bar: el.querySelector('progress'), h1, letters: letters.filter((ch) => ch !== ' '),
-      hp: P.cfg.bossHp, max: P.cfg.bossHp, w, h, t: 0, mode: 'enter', modeT: 1.4, throwT: 1.6, throws: 0, hitT: 0,
+      hp: P.cfg.bossHp, max: P.cfg.bossHp, w, h, t: 0, mode: 'enter', modeT: 1.4, throwT: 2.2, throws: 0, hitT: 0,
       dead: false, awake: false, x: 0, y: 0, homeX: 0, homeY: 0,
     };
     bossHome(b);
@@ -166,11 +166,11 @@
     s.surpriseT = 1.6;
     P.sfx('boss');
     P.music.play('boss');
-    P.say('Le noyau se réveille… <b>kernel_panic.exe</b> a volé le titre de la page et garde le terminal !', 4);
+    P.say('Oh non ! Le <b>Bug de l’an 2000</b> a volé le titre de la page ! Saute-lui sur la tête quand il descend.', 4.5);
   };
 
   function bossHome(b) {
-    const t = P.term, W = P.world;
+    const t = P.disk, W = P.world;
     b.homeX = P.clamp(t.x + t.w / 2 - b.w / 2, 10, Math.max(10, W.docW - b.w - 10));
     b.homeY = Math.max(20, t.y - 175);
   }
@@ -183,7 +183,7 @@
     P.root.appendChild(el);
     const x = b.x + b.w / 2 - 9, y = b.y + b.h - 10;
     const dx = pg.x + pg.w / 2 - x, dy = pg.y + pg.h / 2 - y, d = Math.hypot(dx, dy) || 1;
-    const v = 230 + (b.max - b.hp) * 12;
+    const v = 170 + (b.max - b.hp) * 30;
     s.bullets.push({ el, x, y, w: 18, h: 22, vx: (dx / d) * v, vy: (dy / d) * v, life: 4 });
     P.sfx('throw');
   }
@@ -192,12 +192,12 @@
     const b = P.state.boss;
     if (!b || b.dead || b.hitT > 0 || b.mode === 'enter') return false;
     b.hp = Math.max(0, b.hp - n);
-    b.hitT = 0.35;
+    b.hitT = 0.8;
     b.bar.value = b.hp;
     P.sfx('bossHit');
     P.burst(b.x + b.w / 2, b.y + b.h / 2, ['#e73333', '#6c487d', '#ffffff'], 8);
     P.addScore(50 * n, b.x + b.w / 2, b.y);
-    P.tip('bossHit', 'Ça marche ! Boules de neige (<kbd>↑</kbd> + <kbd>X</kbd> pour viser haut), plongeon ou bouclier.', 3);
+    if (b.hp > 0) P.say('Bien joué ! Encore ' + b.hp + ' fois !', 1.8);
     if (b.hp <= 0) P.defeatBoss();
     return true;
   };
@@ -228,8 +228,8 @@
       b.el.remove();
       if (b.h1) { P.unpoke(b.h1); P.poke(b.h1, 'pingu-land'); }
     }, 1100);
-    if (P.term) P.term.el.classList.add('ready');
-    P.say('<b>kernel_panic.exe</b> terminé ! Le titre est rendu à la page. Au <b>terminal</b> ⬇', 4);
+    if (P.disk) { P.disk.el.classList.add('ready'); P.disk.out.textContent = 'Prêt ! Viens ici, Pingu 💾'; }
+    P.say('Le Bug de l’an 2000 est vaincu ! Le titre retourne à sa place. Vite, la <b>sauvegarde 💾</b> tout en bas ⬇', 4);
   };
 
   P.updateBoss = function (dt, pg) {
@@ -239,7 +239,7 @@
     b.t += dt;
     b.modeT -= dt;
     if (b.hitT > 0) b.hitT -= dt;
-    if (P.term) bossHome(b);
+    if (P.disk) bossHome(b);
     if (!b.awake && Math.abs(pg.y - b.homeY) < P.view.vh * 0.9) b.awake = true;
     const range = Math.min(240, W.docW / 3);
     let tx = b.homeX + Math.sin(b.t * 0.9) * range, ty = b.homeY + Math.sin(b.t * 1.7) * 26, k = dt * 3;
@@ -252,9 +252,9 @@
       if (b.throwT <= 0) {
         throwLetter(b, pg);
         b.throws++;
-        b.throwT = b.hp <= b.max / 2 ? 0.9 : 1.4;
-        if (b.throws % 4 === 0) {
-          b.mode = 'swoop'; b.modeT = 1.9;
+        b.throwT = b.hp < b.max ? 1.5 : 2;
+        if (b.throws % 3 === 0) {
+          b.mode = 'swoop'; b.modeT = 2.4;
           b.swoopX = P.clamp(pg.x + pg.w / 2 - b.w / 2, 0, W.docW - b.w);
           b.swoopY = pg.y + pg.h - b.h;
         }
@@ -270,17 +270,13 @@
     // Contact avec Pingu
     if (!pg.dead && pg.warp <= 0 && b.mode !== 'enter' && P.overlap(pg, b, 6)) {
       if (pg.vyPre > 0 && pg.prevBottom <= b.y + 16) {
-        P.hitBoss(2);
+        P.hitBoss(1);
         Object.assign(pg, { vy: -P.cfg.stompV * 1.1, ground: null, flaps: 1, jumpHeld: false });
         P.sfx('stomp');
       } else if (pg.slide || pg.dive) {
-        P.hitBoss(2);
+        P.hitBoss(1);
         if (pg.slide) P.setSlide(pg, false);
         Object.assign(pg, { vx: (pg.x < b.x + b.w / 2 ? -1 : 1) * 300, vy: -420, dive: false, ground: null });
-      } else if (s.shieldOn) {
-        P.hitBoss(1);
-        P.shieldBlock(pg);
-        Object.assign(pg, { vx: (pg.x < b.x + b.w / 2 ? -1 : 1) * 320, vy: -300, ground: null });
       } else P.hurt(pg, b.x + b.w / 2);
     }
 
@@ -288,7 +284,7 @@
     s.bullets = s.bullets.filter((u) => {
       u.life -= dt; u.x += u.vx * dt; u.y += u.vy * dt;
       if (!pg.dead && pg.warp <= 0 && P.overlap(pg, u, 3)) {
-        if (s.shieldOn) P.shieldBlock(pg); else P.hurt(pg, u.x);
+        P.hurt(pg, u.x);
         u.life = 0;
       }
       if (u.life > 0) for (const it of P.near(u.y, u.y + u.h)) if (P.SOLID.has(it.role) && P.overlap(u, it)) { u.life = 0; break; }

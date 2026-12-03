@@ -1,4 +1,4 @@
-/* ===== 05-player.js : Pingu et sa physique ===== */
+/* ===== player.js : Pingu et sa physique ===== */
 (function () {
   'use strict';
   const P = window.PinguKPS;
@@ -11,7 +11,7 @@
       el, x, y, w: P.cfg.w, h: P.cfg.h, vx: 0, vy: 0, face: 1, ground: null, climb: null,
       slide: false, dive: false, flaps: 1, coyote: 0, buffer: 0, jumpHeld: false, flapT: 0,
       invuln: 0, dropT: 0, dropEl: null, warp: 0, warped: false, warpTarget: null, dead: 0,
-      prevBottom: y + P.cfg.h, vyPre: 0, fireCd: 0, anim: 'idle',
+      prevBottom: y + P.cfg.h, vyPre: 0, anim: 'idle',
     };
   };
 
@@ -28,7 +28,7 @@
     pg.slide = on;
     if (on) {
       pg.h = c.slideH; pg.y += d; pg.vx += Math.sign(pg.vx) * c.slideBoost;
-      P.tip('slide', 'Glissade sur le ventre ! Les mots corrompus n’y résistent pas.');
+      P.tip('slide', 'Glissade sur le ventre ! Les mots échappés n’y résistent pas.');
     } else { pg.h = c.h; pg.y -= d; }
   };
 
@@ -58,19 +58,6 @@
     return null;
   }
 
-  function findChest(pg) {
-    if (pg.ground && pg.ground.role === 'chest') return pg.ground;
-    for (const it of P.near(pg.y - 10, pg.y + pg.h + 10)) {
-      if (it.role === 'chest' && P.overlap(pg, { x: it.x - 6, y: it.y - 10, w: it.w + 12, h: it.h + 16 })) return it;
-    }
-    return null;
-  }
-
-  P.atTerminal = function (pg) {
-    const t = P.term;
-    return !!t && P.overlap(pg, { x: t.x - 8, y: t.y - 10, w: t.w + 16, h: t.h + 18 });
-  };
-
   P.startWarp = function (pg, it) {
     const t = P.portalTarget(it.el);
     if (!t) return false;
@@ -79,7 +66,7 @@
     pg.el.classList.add('is-warp');
     P.sfx('portal');
     P.poke(it.el, 'pingu-boing');
-    P.say('Lien emprunté → <code>' + P.esc(it.el.getAttribute('href')) + '</code>', 1.8);
+    P.say('Téléportation ! → <code>' + P.esc(it.el.getAttribute('href')) + '</code>', 1.8);
     P.state.warps++;
     return true;
   };
@@ -87,6 +74,7 @@
   P.startClimb = function (pg, it) {
     if (pg.slide) P.setSlide(pg, false);
     Object.assign(pg, { climb: it, vx: 0, vy: 0, dive: false, ground: null });
+    P.state.stats.climbs++;
   };
 
   function better(it, land, landY) {
@@ -97,7 +85,6 @@
   /* ---------- Physique (appelée à pas fixe, 120 fois par seconde) ---------- */
   P.updatePlayer = function (pg, dt) {
     const c = P.cfg, I = P.input.held, H = P.input.hit, W = P.world, s = P.state, V = P.view;
-    pg.fireCd = Math.max(0, pg.fireCd - dt);
     if (pg.invuln > 0) { pg.invuln -= dt; if (pg.invuln <= 0) pg.el.classList.remove('is-hurt'); }
     if (pg.dropT > 0) { pg.dropT -= dt; if (pg.dropT <= 0) pg.dropEl = null; }
     s.hint = null;
@@ -131,28 +118,14 @@
 
     const dir = (I.right ? 1 : 0) - (I.left ? 1 : 0);
     const ladder = findLadder(pg);
-    const portal = findPortal(pg);
-    // ↑ emprunte le lien, sauf sur une échelle (↑ grimpe) : là, c'est E / Entrée.
-    const portalUp = !!portal && !pg.climb && (pg.ground || !ladder);
+    // Un lien sous les pattes (et pas d'échelle) : ↑ téléporte vers sa cible.
+    const portal = !ladder && !pg.climb ? findPortal(pg) : null;
     if (portal) {
-      s.hint = { x: portal.x, y: portal.y, label: (portalUp ? '↑' : 'E') + ' ' + portal.el.getAttribute('href') };
-      P.tip('portal', 'Un lien <code>&lt;a href="#…"&gt;</code> ! <kbd>↑</kbd> (ou <kbd>E</kbd>) pour l’emprunter comme un portail.');
+      s.hint = { x: portal.x, y: portal.y, label: '↑ téléporteur' };
+      P.tip('portal', 'Un lien <code>&lt;a href="#…"&gt;</code> ! C’est un <b>téléporteur</b> : <kbd>↑</kbd> pour l’emprunter.');
+      if (H.up && P.startWarp(pg, portal)) return;
     }
-    if (ladder) P.tip('ladder', 'Une liste <code>&lt;' + P.tag(ladder.el) + '&gt;</code> ? Parfait, ça fera une échelle : <kbd>↑</kbd> / <kbd>↓</kbd> pour grimper.');
-    if (portal && (H.act || (H.up && portalUp)) && P.startWarp(pg, portal)) return;
-
-    // E / Entrée : ouvrir un coffre <details>, utiliser le terminal.
-    if (!portal) {
-      const chest = findChest(pg);
-      if (chest) {
-        const det = chest.el.parentElement;
-        s.hint = { x: chest.x, y: chest.y, label: 'E ' + (det && det.open ? 'fermer' : 'ouvrir') + ' <details>' };
-        if (H.act) P.toggleChest(chest);
-      } else if (P.atTerminal(pg) && !s.won) {
-        s.hint = { x: P.term.x, y: P.term.y, label: 'E taper une commande' };
-        if (H.act) { P.termFocus(); return; }
-      }
-    }
+    if (ladder) P.tip('ladder', 'Une liste <code>&lt;' + P.tag(ladder.el) + '&gt;</code> ? C’est une échelle : <kbd>↑</kbd> / <kbd>↓</kbd> pour grimper.');
 
     let wantJump = !!H.jump;
     if (H.up) {
@@ -165,7 +138,7 @@
       else if (!pg.ground && !pg.dive) {
         pg.dive = true; pg.vy = Math.max(pg.vy, c.diveV);
         P.sfx('flap');
-        P.tip('dive', 'Plongeon ! <kbd>↓</kbd> en l’air casse les briques <code>&lt;td&gt;</code>, ouvre les coffres et écrase les bugs.');
+        P.tip('dive', 'Plongeon ! <kbd>↓</kbd> en l’air casse les briques et écrase les mots échappés.');
       }
     }
 
@@ -178,6 +151,7 @@
         pg.flaps = 1;
         if (wantJump) {
           pg.climb = null; pg.vy = -c.jumpV * 0.8; pg.jumpHeld = true; wantJump = false;
+          s.stats.jumps++;
           P.sfx('jump');
         } else {
           pg.vx = dir * 130;
@@ -194,6 +168,8 @@
 
     // --- Déplacement horizontal (glace = <input>, glissade = ↓ en courant) ---
     const onIce = !!pg.ground && (pg.ground.role === 'ice' || pg.ground.role === 'bridge');
+    if (onIce && Math.abs(pg.vx) > 60) s.stats.iceT += dt;
+    if (pg.ground) s.stats.walked += Math.abs(pg.vx) * dt;
     if (I.down && pg.ground && !pg.slide && Math.abs(pg.vx) > 70) P.setSlide(pg, true);
     else if (pg.slide && (!I.down || Math.abs(pg.vx) < 25)) P.setSlide(pg, false);
     const fr = pg.slide ? (onIce ? 30 : 240) : (onIce ? c.iceFriction : c.groundFriction);
@@ -214,18 +190,20 @@
     pg.buffer = wantJump ? 0.12 : Math.max(0, pg.buffer - dt);
     if (pg.buffer > 0) {
       const g = pg.ground;
-      if (I.down && g && g.el && !P.SOLID.has(g.role) && g.role !== 'terminal') {
+      if (I.down && g && g.el && !P.SOLID.has(g.role) && g.role !== 'disk') {
         Object.assign(pg, { dropEl: g.el, dropT: 0.3, ground: null, buffer: 0, coyote: 0 });
         pg.y += 2;
         if (pg.slide) P.setSlide(pg, false);
       } else if (pg.coyote > 0) {
         if (pg.slide) P.setSlide(pg, false);
         Object.assign(pg, { vy: -c.jumpV, ground: null, coyote: 0, buffer: 0, jumpHeld: true });
+        s.stats.jumps++;
         P.sfx('jump');
       } else if (wantJump && pg.flaps > 0) {
         Object.assign(pg, { vy: Math.min(pg.vy, -c.flapV), flaps: pg.flaps - 1, buffer: 0, flapT: 0.35, jumpHeld: true, dive: false });
+        s.stats.flaps++;
         P.sfx('flap');
-        P.tip('flap', 'Battement d’ailes ! Un pingouin qui vole… presque.');
+        P.tip('flap', 'Double saut : je bats des ailes ! Un pingouin qui vole… presque.');
       }
     }
     if (pg.jumpHeld && !I.jump && !I.up) { pg.jumpHeld = false; if (pg.vy < -240) pg.vy *= 0.55; }
@@ -289,6 +267,7 @@
       const fresh = !was || was.el !== land.el || was.role !== land.role;
       if (land.role === 'spring' && impact > 150 && !I.down) {
         Object.assign(pg, { vy: -(pg.dive ? c.springV * 1.2 : c.springV), ground: null, flaps: 1, jumpHeld: false });
+        s.stats.springs++;
         P.sfx('spring');
         P.poke(land.el, 'pingu-boing');
         P.tip('spring', 'Boing ! Les <code>&lt;' + P.tag(land.el) + '&gt;</code> sont des trampolines.');
@@ -300,8 +279,8 @@
         else if (land.role === 'wall') P.tip('wall', 'Un ' + tag + ' : solide comme un iceberg.');
         else if (land.role === 'lift') P.tip('lift', 'Un <code>&lt;input type="range"&gt;</code> : c’est un ascenseur ! Sa valeur suit l’altitude.');
         else if (land.role === 'chest') {
-          if (pg.dive) P.toggleChest(land);
-          else P.tip('chest', 'Un coffre <code>&lt;details&gt;</code> ! <kbd>E</kbd> ou un plongeon pour l’ouvrir… pour de vrai.');
+          if (impact > 150) P.openChest(land);
+          else P.tip('chest', 'Un coffre <code>&lt;details&gt;</code> ! Saute dessus pour l’ouvrir… pour de vrai.');
         }
         if (pg.dive) { P.burst(pg.x + pg.w / 2, pg.y + pg.h, '#cfe8ff', 6); P.sfx('stomp'); }
       }

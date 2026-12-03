@@ -1,4 +1,4 @@
-/* ===== 08-items.js : fragments, poissons, boules de neige, coffres, interrupteurs, ascenseurs, ponts ===== */
+/* ===== items.js : lettres, poissons, coffres, cases bonus, ascenseurs, ponts de glace ===== */
 (function () {
   'use strict';
   const P = window.PinguKPS;
@@ -21,10 +21,10 @@
     if (it) { o.x = it.x + o.fx * it.w - o.w / 2; o.y = it.y - o.h - dy; }
   };
 
-  /* ---------- Fragments du drapeau ---------- */
-  P.spawnFragments = function (minY) {
-    const W = P.world, s = P.state, list = P.cfg.fragments;
-    const plats = W.items.filter((it) => P.STANDABLE.has(it.role) && it.role !== 'terminal' && it.role !== 'lift' && it.w >= 70 && it.y > minY && it.y < W.docH - 40);
+  /* ---------- Les lettres P I N G U, éparpillées dans la page ---------- */
+  P.spawnLetters = function (minY) {
+    const W = P.world, s = P.state, list = Array.from(P.cfg.letters);
+    const plats = W.items.filter((it) => P.STANDABLE.has(it.role) && it.role !== 'disk' && it.role !== 'lift' && it.w >= 70 && it.y > minY && it.y < W.docH - 40);
     const y1 = W.docH - 120, picked = [];
     for (let i = 0; i < list.length; i++) {
       const target = minY + ((y1 - minY) * (i + 0.5)) / list.length;
@@ -41,45 +41,47 @@
     picked.sort((a, b) => a.it.y - b.it.y);
     list.forEach((txt, i) => {
       const p = picked[i];
-      const el = P.$('div', 'pg-frag', '<kbd class="pg-frag-in">⚑ ' + P.esc(txt) + '</kbd>');
+      const el = P.$('div', 'pg-letter', '<b>' + P.esc(txt) + '</b>');
       P.root.appendChild(el);
       const f = { el, idx: i, txt, anchor: p ? p.it.el : null, fx: p ? p.fx : 0.5, w: el.offsetWidth || 60, h: el.offsetHeight || 24, taken: false };
       f.x = P.rand(40, Math.max(60, W.docW - 120)); f.y = W.docH - f.h - 30; // repli : au sol
       P.placeAnchored(f, 14);
-      s.frags.push(f);
+      s.letters.push(f);
     });
-    // Un fragment est caché dans un coffre <details> fermé, s'il y en a un.
+    // Une lettre est cachée dans un coffre <details> fermé, s'il y en a un.
     const chest = W.items.find((it) => it.role === 'chest' && it.y > minY && it.el.parentElement && !it.el.parentElement.open);
-    if (chest && s.frags.length) {
-      const f = s.frags.slice().sort((a, b) => Math.abs(a.y - chest.y) - Math.abs(b.y - chest.y))[0];
+    if (chest && s.letters.length) {
+      const f = s.letters.slice().sort((a, b) => Math.abs(a.y - chest.y) - Math.abs(b.y - chest.y))[0];
       Object.assign(f, { chest: chest.el.parentElement, inChest: true, anchor: chest.el, fx: 0.5 });
       f.el.classList.add('in-chest');
       P.placeAnchored(f, 14);
     }
   };
 
-  function collectFrag(f) {
+  function collectLetter(f) {
     const s = P.state;
     f.taken = true;
     f.el.classList.add('got');
     setTimeout(() => f.el.remove(), 450);
     P.sfx('collect');
-    P.addScore(250, f.x + f.w / 2, f.y);
+    P.addScore(100, f.x + f.w / 2, f.y);
+    P.burst(f.x + f.w / 2, f.y + f.h / 2, ['#ffd166', '#ffffff', '#3352a0'], 10);
     s.splits.push(s.time);
-    const got = s.frags.filter((x) => x.taken).length, n = s.frags.length;
+    const got = s.letters.filter((x) => x.taken).length, n = s.letters.length;
     if (got === n) {
-      if (P.cfg.boss) {
+      if (P.cfg.boss && !s.demo) {
         s.bossT = 1.4;
-        P.say('Drapeau complet ! <code>' + P.esc(P.flagString(true)) + '</code><br>Hmm… le noyau gronde au fond de la page ⬇', 3.5);
+        if (P.disk) P.disk.out.textContent = 'Le Bug de l’an 2000 bloque la sauvegarde !';
+        P.say('<b>' + P.esc(P.cfg.letters) + '</b> ! Toutes les lettres sont là ! Mais… quelque chose bouge au fond de la page ⬇', 3.5);
       } else {
-        P.say('Drapeau complet ! <code>' + P.esc(P.flagString(true)) + '</code><br>Direction le <b>terminal</b> tout en bas ⬇', 4.5);
-        if (P.term) P.term.el.classList.add('ready');
+        P.say('<b>' + P.esc(P.cfg.letters) + '</b> ! Direction la <b>sauvegarde 💾</b> tout en bas ⬇', 4.5);
+        if (P.disk) { P.disk.el.classList.add('ready'); P.disk.out.textContent = 'Prêt ! Viens ici, Pingu 💾'; }
       }
-    } else P.say('Fragment ' + got + '/' + n + ' : <code>' + P.esc(f.txt) + '</code>', 2.4);
+    } else P.say('Lettre <b>' + P.esc(f.txt) + '</b> trouvée ! ' + P.lettersString() + '', 2.4);
     P.updateHUD();
   }
 
-  /* ---------- Poissons (soins) ---------- */
+  /* ---------- Poissons : des points, et un cœur si Pingu est blessé ---------- */
   P.addFish = function (o) {
     const el = P.$('div', 'pg-fish', '<span>🐟</span>');
     P.root.appendChild(el);
@@ -89,8 +91,8 @@
   };
 
   P.spawnFish = function (minY) {
-    const used = new Set(P.state.frags.map((f) => f.anchor));
-    const plats = P.shuffle(P.world.items.filter((it) => P.STANDABLE.has(it.role) && it.role !== 'terminal' && it.role !== 'lift' && it.w >= 60 && it.y > minY + 150 && !used.has(it.el)));
+    const used = new Set(P.state.letters.map((f) => f.anchor));
+    const plats = P.shuffle(P.world.items.filter((it) => P.STANDABLE.has(it.role) && it.role !== 'disk' && it.role !== 'lift' && it.w >= 60 && it.y > minY + 150 && !used.has(it.el)));
     let n = 0;
     for (const p of plats) {
       if (n >= P.cfg.fish) break;
@@ -107,16 +109,18 @@
     setTimeout(() => f.el.remove(), 450);
     P.sfx('fish');
     const s = P.state;
-    if (s.hp < P.cfg.maxHp) { s.hp++; P.say('Miam ! Intégrité +1 🐟', 1.6); P.updateHUD(); }
-    else { P.addScore(50, f.x + f.w / 2, f.y); P.say('Miam ! 🐟', 1.2); }
+    s.stats.fish++;
+    P.addScore(10, f.x + f.w / 2, f.y);
+    if (s.hp < P.cfg.maxHp) { s.hp++; P.say('Miam ! +1 ♥', 1.4); P.updateHUD(); }
+    else P.tip('fish', 'Miam ! Les poissons 🐟 donnent des points et soignent Pingu.', 2);
   }
 
   P.updatePickups = function (pg) {
     if (pg.dead) return;
-    for (const f of P.state.frags) {
+    for (const f of P.state.letters) {
       if (f.taken) continue;
       P.placeAnchored(f, 14);
-      if (!f.inChest && P.overlap(pg, f, 2)) collectFrag(f);
+      if (!f.inChest && !P.state.demo && P.overlap(pg, f, 2)) collectLetter(f);
     }
     for (const f of P.state.fish) {
       if (f.taken) continue;
@@ -126,19 +130,18 @@
   };
 
   /* ---------- Coffres : <details> / <summary> ---------- */
-  P.toggleChest = function (it) {
+  P.openChest = function (it) {
     const s = P.state, det = it.el.parentElement;
-    if (!det || P.tag(det) !== 'details' || s.chestCd > 0) return;
-    s.chestCd = 0.5;
+    if (!det || P.tag(det) !== 'details' || det.open) return;
     P.save(det, 'open');
-    det.open = !det.open;
+    det.open = true;
+    s.stats.chests++;
     P.sfx('chest');
     P.poke(it.el, 'pingu-boing');
     P.scan(false); // la page vient de changer de forme
-    if (!det.open) return;
-    const hidden = s.frags.filter((f) => f.chest === det && f.inChest);
+    const hidden = s.letters.filter((f) => f.chest === det && f.inChest);
     if (!hidden.length) { P.say('Coffre <code>&lt;details&gt;</code> ouvert !', 1.8); return; }
-    // Le fragment se pose sur le premier bloc révélé à l'intérieur du coffre.
+    // La lettre se pose sur le premier bloc révélé à l'intérieur du coffre.
     const inside = P.world.items.filter((o) => o.el !== it.el && det.contains(o.el) && P.STANDABLE.has(o.role) && o.w >= 50).sort((a, b) => a.y - b.y)[0];
     hidden.forEach((f) => {
       f.inChest = false;
@@ -148,49 +151,34 @@
       P.placeAnchored(f, 14);
     });
     P.addScore(150, it.x + it.w / 2, it.y);
-    P.say('Le coffre s’ouvre… un fragment ⚑ était caché dedans !', 2.6);
+    P.say('Le coffre s’ouvre… une lettre était cachée dedans !', 2.6);
   };
 
-  /* ---------- Interrupteurs : <input type="checkbox"> et <input type="radio"> ---------- */
+  /* ---------- Cases bonus : <input type="checkbox"> et <input type="radio"> ----------
+     Pingu coche la case pour de vrai (restaurée à la fin) et des poissons en jaillissent. */
   function radioGroup(el) {
     if (!el.name) return [el];
     const list = el.form ? el.form.elements[el.name] : document.getElementsByName(el.name);
     return list && list.length !== undefined ? Array.from(list) : [el];
   }
-  function flipSwitch(el) {
-    const s = P.state;
-    if (s.switchEl) endSwitch(true);
-    P.save(el, '.checked');
-    let prev = null;
-    if (el.type === 'radio') {
-      prev = radioGroup(el).find((r) => r.checked && r !== el) || null;
-      if (prev) P.save(prev, '.checked');
-    }
-    s.switchPrev = { el, was: el.checked, prev };
+  function flipSwitch(it) {
+    const s = P.state, el = it.el;
+    s.switched.add(el);
+    if (el.type === 'radio') radioGroup(el).forEach((r) => P.save(r, '.checked'));
+    else P.save(el, '.checked');
     el.checked = el.type === 'radio' ? true : !el.checked;
-    s.switchEl = el;
-    s.laserOffT = P.cfg.lasersOffTime;
     P.sfx('click');
     P.poke(el, 'pingu-boing');
-    P.say('Interrupteur <code>&lt;input type="' + el.type + '"&gt;</code> : lasers coupés pendant ' + P.cfg.lasersOffTime + ' s ⏻', 2.6);
+    for (let i = 0; i < 3; i++) P.addFish({ fixed: true, x: it.x + it.w / 2 - 12 + (i - 1) * 34, y: it.y - 46 - (i % 2) * 18 });
+    P.addScore(30, it.x + it.w / 2, it.y);
+    P.say('Case cochée : pluie de poissons 🐟🐟🐟 !', 2);
   }
-  function endSwitch(silent) {
-    const s = P.state, sp = s.switchPrev;
-    if (sp) { if (sp.prev) sp.prev.checked = true; else sp.el.checked = sp.was; }
-    s.switchEl = null; s.switchPrev = null; s.laserOffT = 0;
-    if (!silent) { P.sfx('click'); P.say('Lasers réactivés !', 1.4); }
-  }
-  P.updateSwitches = function (pg, dt) {
-    const s = P.state;
-    if (s.laserOffT > 0) { s.laserOffT -= dt; if (s.laserOffT <= 0) endSwitch(false); }
-    let touched = null;
-    if (!pg.dead && pg.warp <= 0) {
-      for (const it of P.near(pg.y - 12, pg.y + pg.h + 12)) {
-        if (it.role === 'switch' && P.overlap(pg, { x: it.x - 8, y: it.y - 10, w: it.w + 16, h: it.h + 14 })) { touched = it.el; break; }
-      }
+  P.updateSwitches = function (pg) {
+    if (pg.dead || pg.warp > 0) return;
+    for (const it of P.near(pg.y - 12, pg.y + pg.h + 12)) {
+      if (it.role !== 'switch' || P.state.switched.has(it.el)) continue;
+      if (P.overlap(pg, { x: it.x - 8, y: it.y - 10, w: it.w + 16, h: it.h + 14 })) { flipSwitch(it); return; }
     }
-    if (touched && touched !== s.switchTouch && touched !== s.switchEl) flipSwitch(touched);
-    s.switchTouch = touched;
   };
 
   /* ---------- Ascenseurs : <input type="range"> ----------
@@ -248,6 +236,7 @@
       P.world.add(b);
     }
     s.bridgesMade++;
+    s.stats.bridges++;
     P.sfx('bridge');
     P.tip('bridge', 'Texte surligné = <b>pont de glace</b> 🧊 ! Il fond au bout de quelques secondes.', 3);
   };
@@ -258,46 +247,6 @@
       if (b.life < 1.5 && !b.fading) { b.fading = true; b.el.classList.add('fading'); }
       if (b.life > 0) return true;
       b.gone = true;
-      b.el.remove();
-      return false;
-    });
-  };
-
-  /* ---------- Boules de neige (X ; ↑ + X pour viser haut) ---------- */
-  P.fire = function (pg) {
-    const s = P.state;
-    if (pg.fireCd > 0 || pg.climb || pg.dead || pg.warp > 0 || s.snow.length >= 3) return;
-    pg.fireCd = 0.28;
-    const up = !!P.input.held.up;
-    const el = P.$('div', 'pg-snow');
-    P.root.appendChild(el);
-    s.snow.push({
-      el, x: pg.x + pg.w / 2 + pg.face * 14 - 5, y: pg.y + 14, w: 10, h: 10,
-      vx: pg.face * (up ? 330 : 640) + pg.vx * 0.3, vy: up ? -720 : -150, life: 1.3,
-    });
-    P.sfx('shoot');
-  };
-
-  P.updateSnow = function (dt) {
-    const s = P.state, W = P.world;
-    s.snow = s.snow.filter((b) => {
-      b.life -= dt; b.vy += 700 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
-      for (const e of s.enemies) if (e.alive && P.overlap(b, e)) { P.defeatEnemy(e); b.life = 0; break; }
-      if (b.life > 0 && s.boss && !s.boss.dead && P.overlap(b, s.boss)) { P.hitBoss(1); b.life = 0; }
-      if (b.life > 0) {
-        for (const u of s.bullets) if (u.life > 0 && P.overlap(b, u)) { u.life = 0.0001; b.life = 0; P.addScore(10, u.x, u.y); break; }
-      }
-      if (b.life > 0) {
-        for (const it of P.near(b.y, b.y + b.h)) {
-          if (!P.SOLID.has(it.role) || !P.overlap(b, it)) continue;
-          if (it.role === 'brick') P.breakBrick(it);
-          b.life = 0;
-          break;
-        }
-      }
-      if (b.y > W.docH || b.x < -20 || b.x > W.docW + 20) b.life = 0;
-      if (b.life > 0) return true;
-      P.burst(b.x + 5, b.y + 5, '#e8f4ff', 5);
       b.el.remove();
       return false;
     });

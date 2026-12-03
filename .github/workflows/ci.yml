@@ -16,8 +16,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Les fichiers construits sont à jour
-        run: npm run check
       - run: npx playwright install --with-deps chromium
       - name: Tests de bout en bout
         run: npm test

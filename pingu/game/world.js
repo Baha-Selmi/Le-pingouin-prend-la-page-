@@ -1,17 +1,16 @@
-/* ===== 04-world.js : lecture du DOM, rôles des balises, index spatial ===== */
+/* ===== world.js : lecture du DOM, rôles des balises, index spatial ===== */
 (function () {
   'use strict';
   const P = window.PinguKPS;
 
   /* ---------- Ce que devient chaque élément HTML ---------- */
   P.ROLE_NAMES = {
-    platform: 'plateforme', checkpoint: 'checkpoint', ladder: 'échelle', spring: 'trampoline',
-    ice: 'glace', portal: 'portail', wall: 'mur', brick: 'brique', hazard: 'laser', firewall: 'pare-feu',
-    chest: 'coffre', switch: 'interrupteur', lift: 'ascenseur', bridge: 'pont de glace', terminal: 'terminal',
+    platform: 'plateforme', checkpoint: 'drapeau', ladder: 'échelle', spring: 'trampoline',
+    ice: 'glace', portal: 'téléporteur', wall: 'mur', brick: 'brique',
+    chest: 'coffre', switch: 'case bonus', lift: 'ascenseur', bridge: 'pont de glace', disk: 'sauvegarde',
   };
   // Ordre = priorité : un élément prend le premier rôle qui lui correspond.
   const ROLE_DEFS = [
-    ['hazard', 'hr, del'],
     ['portal', 'a[href^="#"]:not([href="#"])'],
     ['spring', 'button, input[type="submit"], input[type="button"], input[type="reset"], [role="button"]'],
     ['switch', 'input[type="checkbox"], input[type="radio"]'],
@@ -22,11 +21,11 @@
     ['brick', 'td, th'],
     ['chest', 'details > summary'],
     ['checkpoint', 'h1, h2, h3'],
-    ['firewall', 'form, fieldset'],
-    ['platform', 'h4, h5, h6, p, pre, blockquote, figure, figcaption, label, legend, summary, dt, dd, caption, nav, header, footer, aside, article, section, address, details, progress, meter, output'],
+    ['platform', 'h4, h5, h6, p, pre, blockquote, form, fieldset, figure, figcaption, label, legend, summary, dt, dd, caption, nav, header, footer, aside, article, section, address, details, progress, meter, output'],
   ];
   P.SOLID = new Set(['wall', 'brick']);
-  P.STANDABLE = new Set(['platform', 'firewall', 'checkpoint', 'ladder', 'spring', 'ice', 'wall', 'brick', 'chest', 'lift', 'bridge', 'terminal']);
+  // Les liens aussi : on se pose dessus, puis ↑ pour se téléporter.
+  P.STANDABLE = new Set(['platform', 'checkpoint', 'ladder', 'spring', 'ice', 'portal', 'wall', 'brick', 'chest', 'lift', 'bridge', 'disk']);
   P.PRIO = { spring: 4, chest: 3, lift: 3, ice: 3, bridge: 2, checkpoint: 2, brick: 1, wall: 1 };
   P.LIFT_TRAVEL = 160;
 
@@ -91,7 +90,7 @@
   };
 
   P.world = { items: [], byEl: new Map(), rows: new Map(), docW: innerWidth, docH: innerHeight };
-  P.scanHooks = []; // objets ajoutés par le jeu lui-même (terminal, ponts de glace…)
+  P.scanHooks = []; // objets ajoutés par le jeu lui-même (sauvegarde, ponts de glace…)
 
   // Ajoute un objet entre deux lectures du DOM.
   P.world.add = function (it) {
@@ -113,7 +112,7 @@
       if (byEl.has(el) || skip.has(el) || (broken && broken.has(el))) return;
       if (el.closest('.pingu-ui, [data-pingu="none"]')) { skip.add(el); return; }
       const r = el.getBoundingClientRect();
-      if (r.width < 6 || r.height < 1 || (r.height < 4 && role !== 'hazard')) return;
+      if (r.width < 6 || r.height < 1 || r.height < 4) return;
       if (info(el).hidden || floats(el)) return;
       const it = { el, role, x: V.wx(r.left), y: V.wy(r.top), w: r.width, h: r.height };
       if (role === 'lift') {
@@ -131,7 +130,7 @@
     // 1) rôles imposés par l'auteur : <div data-pingu="ladder">…
     root.querySelectorAll('[data-pingu]').forEach((el) => {
       const r = el.getAttribute('data-pingu');
-      if (P.ROLE_NAMES[r] && r !== 'terminal' && r !== 'bridge') add(el, r);
+      if (P.ROLE_NAMES[r] && r !== 'disk' && r !== 'bridge') add(el, r);
     });
     // 2) rôles déduits de la balise
     for (const [role, sel] of ROLE_DEFS) root.querySelectorAll(sel).forEach((el) => add(el, role));

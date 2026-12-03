@@ -28,7 +28,6 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html assets pingu docs _site/
-          rm -rf _site/pingu/src
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

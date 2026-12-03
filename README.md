@@ -1,238 +1,168 @@
-<p align="center">
-  <img src="assets/kps-pingu-logo.png" alt="Logo de KPS : Pingu dans son blason" width="140">
-</p>
+# Le pingouin prend la page ! 🐧
 
-<h1 align="center">Le pingouin prend la page&nbsp;!</h1>
+**Pingu, la mascotte de KPS, transforme la page HTML que vous lisez en jeu de plateforme.** Les paragraphes sont des plateformes, les boutons des trampolines, les listes des échelles, les liens des téléporteurs… Le niveau, c'est la page.
 
-<p align="center">
-  <b>Défi KPS — Kernel Panic Systems (ESIEA Paris) · Nuit de l'Info 2026</b><br>
-  Un jeu de plateforme qui se joue <b>directement dans la page HTML</b> : chaque balise devient un élément de gameplay,<br>
-  et <b>Pingu</b>, la mascotte de KPS, doit réparer la page avant le reboot.
-</p>
+Défi **« Le pingouin prend la page ! »** de **KPS — Kernel Panic Systems**, Nuit de l'Info 2026. Thème de la nuit : les années 90.
 
-<p align="center">
-  <img src="docs/jeu.png" alt="Pingu, bouclier levé, sur la page du projet : mots corrompus, fragments du drapeau, HUD et barre d'aide" width="860">
-</p>
-
----
+![La page du projet, façon site perso de 1999](docs/page.png)
 
 ## En bref
 
-- **Une seule ligne** à ajouter dans n'importe quelle page : `<script src="pingu/pingu-loader.js" defer></script>`.
-- **Le niveau, c'est la page** : rien n'est dessiné à l'avance. Le script lit le DOM et donne un rôle à chaque élément visible (paragraphe = plateforme, liste = échelle, bouton = trampoline, formulaire = pare-feu, `<details>` = coffre…).
-- **Les balises sont détournées pour de vrai** : le coffre `<details>` s'ouvre, la case à cocher se coche, le curseur `range` monte et sa valeur change, le titre `<h1>` se fait voler ses lettres, le terminal est un vrai `<form>` dans lequel on tape des commandes.
-- **La page est rendue intacte** : en quittant (Échap), le HTML est identique à l'original, attributs, propriétés, titre d'onglet et favicon compris. C'est vérifié par les tests automatisés.
-- **Léger** : le chargeur pèse ~10 Ko et ne télécharge le jeu (~115 Ko, sans aucune dépendance, image ou fichier son) qu'au moment où l'on joue.
-
-## Sommaire
-
-1. [L'histoire](#lhistoire)
-2. [Jouer](#jouer)
-3. [Intégrer Pingu dans la page du défi principal](#intégrer-pingu-dans-la-page-du-défi-principal)
-4. [Les balises détournées](#les-balises-détournées)
-5. [Commandes](#commandes)
-6. [Ce qui rend le projet original](#ce-qui-rend-le-projet-original)
-7. [Configuration et API](#configuration-et-api)
-8. [Développement](#développement)
-9. [Mettre le projet en ligne sur GitHub](#mettre-le-projet-en-ligne-sur-github)
-10. [Crédits et licence](#crédits-et-licence)
+- **Un jeu simple, pour toute la famille** : trouver 5 lettres, sauter 3 fois sur un boss, sauvegarder la page. Pas de game over.
+- **Une démo pas à pas** : le joueur essaie chaque geste lui-même, sur les vraies balises de la page.
+- **Une seule ligne à ajouter** dans n'importe quelle page : `<script src="pingu/pingu.js" defer></script>`.
+- **La page est rendue intacte** en quittant (testé automatiquement).
+- **Aucune dépendance**, aucune image de jeu, aucun fichier son.
 
 ## L'histoire
 
-**Kernel panic !** Un bug vient de faire planter la page : l'écran affiche un faux `dmesg` et la page tremble.
+*31 décembre 1999, 23 h 59.* À minuit pile, le **Bug de l'an 2000** 🐛 sort de l'horloge et croque la page : les lettres **P·I·N·G·U** s'envolent et des mots s'échappent de leurs phrases. Pingu saute hors de son blason pour tout réparer :
 
-| Acte | Ce qui se passe |
-|---|---|
-| **1 · Kernel panic** | De **vrais mots de la page** s'échappent de leur phrase (ils laissent un trou rayé derrière eux) et patrouillent sur les plateformes. Le **drapeau KPS** est découpé en 5 fragments cachés dans le DOM. |
-| **2 · La chasse** | Pingu sort de son blason avec le **bouclier KPS**. Il récupère les fragments, dont un au fond d'un coffre `<details>`, et chaque mot vaincu **retourne en volant dans sa phrase**. |
-| **3 · kernel_panic.exe** | Le drapeau complet réveille le boss : il **vole le `<h1>` de la page lettre par lettre**, garde le terminal et lance ses lettres sur Pingu. Une fois vaincu, les lettres rentrent dans le titre. |
-| **Fin · reboot** | Pingu rejoint le terminal, tape `sudo reboot --flag KPS{p1ngu_pr3nd_l4_p4g3_!}` et soumet le `<form>`. La page est rebootée, Pingu retourne dans son blason, comme sur le logo. |
+1. 🔤 **Trouver les 5 lettres** P I N G U cachées dans la page (l'une dort dans un coffre `<details>`).
+2. 🐛 **Sauter 3 fois** sur la tête du Bug de l'an 2000, qui a volé le titre `<h1>` de la page.
+3. 💾 **Sauvegarder la page** sur disquette, tout en bas : un vrai `<form>` avec une `<progress>`, soumis pour de bon.
+
+En chemin, on saute sur les **mots échappés** pour les renvoyer dans leur phrase. On mange des **poissons** pour regagner des cœurs. Si Pingu a la tête qui tourne, il repart du **dernier drapeau** avec tous ses cœurs.
+
+| Démo pas à pas | En jeu, avec la vision DOM (touche V) | Le boss et la sauvegarde |
+|---|---|---|
+| ![Démo](docs/demo.png) | ![En jeu](docs/jeu.png) | ![Boss](docs/boss.png) |
 
 ## Jouer
 
-Ouvrez `index.html` (ou la version en ligne, voir [GitHub Pages](#mettre-le-projet-en-ligne-sur-github)), puis au choix :
+Ouvrez `index.html`, puis cliquez sur **▶ Jouer** ou sur **🎓 Démo pas à pas**. Vous pouvez aussi cliquer sur le petit Pingu en bas à droite, ou taper le code Konami (↑ ↑ ↓ ↓ ← → ← → B A).
 
-| Déclencheur | Exemple |
+Pour un serveur local : `npm run serve`, puis http://localhost:8765/ (ajoutez `?pingu` pour lancer directement, ou `?pingu=demo` pour la démo).
+
+| Touche | Action |
 |---|---|
-| Le petit Pingu en bas à droite | un clic |
-| N'importe quel élément avec `data-pingu-start` | `<button data-pingu-start>Jouer</button>` |
-| Visite guidée pour le jury | `<button data-pingu-start="tour">Visite guidée</button>` ou `index.html?pingu=tour` |
-| Paramètre d'URL | `index.html?pingu` |
-| Code Konami | ↑ ↑ ↓ ↓ ← → ← → B A |
-| Console du navigateur | `PinguKPS.start()` |
-| Bookmarklet « Pingu partout » | à glisser dans les favoris depuis la section « Intégrer » de la page |
+| ← → (ou Q D / A D) | marcher |
+| Espace, deux fois | sauter, puis battre des ailes |
+| ↑ | grimper à une échelle, prendre un téléporteur |
+| ↓ | glisser sur le ventre ; en l'air, plonger |
+| souris | surligner du texte crée un pont de glace |
+| V · P · M · R · Échap | vision DOM · pause · son · dernier drapeau · quitter |
 
-La **visite guidée** téléporte Pingu sur chaque type de balise, la met en évidence avec la vision DOM et explique son détournement (Espace / → : suivant, ← : précédent, Échap : jouer). C'est la façon la plus rapide de découvrir tout le projet.
+Une manette est reconnue automatiquement. Sur téléphone, des boutons tactiles apparaissent.
 
-<p align="center">
-  <img src="docs/vision.png" alt="Vision DOM : chaque élément de la page est étiqueté avec sa balise et son rôle dans le jeu" width="860">
-</p>
+## La démo pas à pas
+
+Elle est proposée en premier à la première visite. Elle dure environ deux minutes. Chaque étape place Pingu près d'une **vraie balise de la page** et l'entoure. Elle attend ensuite que le **joueur réussisse le geste lui-même** : marcher, voler, rebondir sur un bouton, grimper une liste, glisser sur un champ, prendre un lien, casser une case de tableau, renvoyer un mot, manger un poisson, faire un pont de glace.
+
+Une étape dont la balise n'existe pas sur la page est sautée. **Entrée** (ou le bouton « Passer ») passe une étape. À la fin, la vraie partie commence.
+
+## Les balises détournées
+
+| Élément HTML | Devient | Mécanique |
+|---|---|---|
+| `<p>`, `<section>`, `<div>` avec du texte, `<figure>`, `<form>`… | plateforme | traversable par-dessous |
+| `<h1>`, `<h2>`, `<h3>` | drapeau | Pingu y repart quand il a la tête qui tourne |
+| `<ul>`, `<ol>` | échelle | ↑ / ↓ pour grimper |
+| `<button>` | trampoline | le bouton s'écrase sous Pingu |
+| `<input>`, `<select>`, `<textarea>` | glace | ça glisse |
+| `<a href="#…">` | téléporteur | ↑ dessus : direction la cible du lien |
+| `<img>`, `<svg>`, `<video>` | mur | solide |
+| `<td>`, `<th>` | brique | coup de tête ou plongeon pour la casser |
+| `<details>` | coffre | s'ouvre pour de vrai (attribut `open`) |
+| `checkbox`, `radio` | case bonus | se coche pour de vrai, pluie de poissons |
+| `range` | ascenseur | monte et descend, sa valeur suit l'altitude |
+| texte surligné | pont de glace | plateforme éphémère créée à la souris |
+| mots du texte | mots échappés | arrachés à leur phrase, ils y retournent |
+| `<h1>` | le boss | le Bug de l'an 2000 vole le titre lettre par lettre |
+| `<form>` + `<progress>` | sauvegarde | poste de fin de niveau, soumis pour de bon |
+| `<dialog>`, `<output>` | interface | histoire, HUD, annonces lues par les lecteurs d'écran |
+
+Pendant la partie, le titre de l'onglet et le favicon deviennent aussi des éléments du jeu (`🐧 PI___ · Pingu`).
 
 ## Intégrer Pingu dans la page du défi principal
 
-> **À faire avant le rendu** : le défi demande un jeu jouable **sur la page HTML du défi principal**. Copiez le dossier `pingu/` à côté de cette page et ajoutez la ligne ci-dessous. Rien d'autre à modifier.
+Copiez le dossier `pingu/` à côté de la page et ajoutez **une seule ligne** :
 
 ```html
-<script src="pingu/pingu-loader.js" defer></script>
+<script src="pingu/pingu.js" defer></script>
 ```
 
-Seuls quatre fichiers sont utilisés en production : `pingu-loader.js`, `pingu-base.css`, `pingu.css` et `pingu.js` (le dossier `pingu/src/` contient les sources et peut être omis). Le chargeur retrouve ses fichiers à partir de sa propre adresse : la page peut se trouver n'importe où.
+Le chargeur pèse quelques kilo-octets. Le jeu (`pingu/game/*.js`) n'est téléchargé qu'au moment de jouer. Il n'y a pas d'étape de compilation : les fichiers sont servis tels quels.
 
 Options facultatives, à déclarer **avant** le chargeur :
 
 ```html
 <script>
   window.PinguKPSConfig = {
-    credits: ['Équipe Les Pingouins'],  // affiché sur l'écran de victoire
-    enemies: 8,                         // nombre de mots corrompus
+    credits: ['Notre équipe'],   // affiché sur l'écran de victoire
+    enemies: 6,                  // nombre de mots échappés
   };
 </script>
-<script src="pingu/pingu-loader.js" defer></script>
 ```
-
-Quelques attributs permettent d'ajuster le niveau sans écrire de JavaScript :
-
-| Attribut | Effet |
-|---|---|
-| `data-pingu="none"` | Pingu ignore cet élément et tout son contenu (barre de navigation fixe, bannière…). |
-| `data-pingu="ladder"` (ou `platform`, `spring`, `ice`, `wall`, `brick`, `hazard`, `portal`, `firewall`, `chest`, `switch`, `lift`, `checkpoint`) | Impose un rôle à un élément. |
-| `data-pingu-words="off"` | Aucun mot n'est arraché à ce bloc de texte. |
-| `data-pingu-start` / `data-pingu-start="tour"` | Fait de l'élément un bouton « Jouer » / « Visite guidée ». |
-
-Compatibilité : la page peut défiler dans la fenêtre **ou dans un conteneur** (`<div>` en `overflow: auto`, fréquent dans les applications) ; sur une page gérée par un framework (React, Next, Vue, Angular, Svelte, Astro), Pingu ne touche pas aux nœuds texte et utilise des « mots fantômes ».
-
-## Les balises détournées
-
-| Élément HTML | Devient | Mécanique |
-|---|---|---|
-| `<p>`, `<section>`, `<article>`, `<header>`, `<blockquote>`, `<figure>`, `<label>`, `<h4>`–`<h6>`, `<div>` avec du texte… | plateforme | traversable par-dessous, solide par-dessus ; ↓ + Espace pour descendre |
-| `<h1>`, `<h2>`, `<h3>` | checkpoint | sauvegarde la progression (drapeau vert), **R** pour y revenir ; le `<h1>` est volé par le boss |
-| `<ul>`, `<ol>`, `<menu>` | échelle | ↑ / ↓ pour grimper, chaque `<li>` est un barreau |
-| `<button>`, `<input type="submit">`, `[role="button"]` | trampoline | rebond géant, le bouton s'écrase sous Pingu |
-| `<input>`, `<textarea>`, `<select>` | glace | Pingu glisse ; ↓ en courant = glissade sur le ventre |
-| `<a href="#ancre">` | portail | ↑ ou **E** téléporte Pingu vers la cible du lien |
-| `<img>`, `<svg>`, `<video>`, `<canvas>`, `<iframe>`, `<picture>` | mur | solide de tous les côtés |
-| `<td>`, `<th>` | brique | cassable par un coup de tête, un plongeon ou une boule de neige |
-| `<hr>`, `<del>` | laser | clignote ; fait mal quand il est allumé |
-| `<form>`, `<fieldset>` | pare-feu | recharge le **bouclier KPS** de Pingu |
-| `<details>` + `<summary>` | coffre | **E** l'ouvre pour de vrai (attribut `open`) ; un fragment est caché dedans |
-| `<input type="checkbox">`, `<input type="radio">` | interrupteur | se coche pour de vrai et coupe les lasers pendant 8 s |
-| `<input type="range">` | ascenseur | monte et descend ; sa **valeur suit l'altitude** |
-| texte surligné à la souris | pont de glace | plateforme éphémère qui fond au bout de 7 s |
-| mots du texte | ennemis | arrachés à leur phrase, ils y retournent une fois vaincus |
-| `<h1>` | boss | `kernel_panic.exe` vole ses lettres et les lance sur Pingu |
-| `<form>` (créé par le jeu) | terminal | on y tape des commandes ; Pingu y soumet le drapeau |
-| `<dialog>`, `<meter>`, `<progress>`, `<output>` | interface | cinématiques, énergie du bouclier, vie du boss, statut |
-| `<title>`, favicon | onglet | « 💥 Kernel panic · ⚑ 2/5 », favicon Pingu, puis restaurés |
-
-<p align="center">
-  <img src="docs/boss.png" alt="Le boss kernel_panic.exe a volé les lettres du titre et garde le terminal" width="860">
-</p>
-
-## Commandes
-
-| Clavier | Manette | Action |
-|---|---|---|
-| ← → (ou Q D, A D) | stick / croix | se dandiner |
-| Espace (×2) | A | sauter, puis battre des ailes |
-| ↑ / ↓ | stick / croix | grimper, emprunter un lien · glisser sur le ventre, plonger en l'air |
-| X · ↑ + X | X / B | boule de neige, droit devant ou vers le haut |
-| C (maintenir) | LB / RB / gâchettes | bouclier KPS : bloque tout, se recharge sur les `<form>` |
-| E / Entrée | Y | ouvrir un coffre, emprunter un lien, taper au terminal |
-| souris | | surligner du texte crée un pont de glace |
-| V | Select | vision DOM : affiche le rôle de chaque balise |
-| P | Start | pause |
-| R · M · Échap | | revenir au checkpoint · couper le son · quitter |
-
-Sur écran tactile, des boutons apparaissent automatiquement. Au terminal, essayez `help`, `ls`, `cat flag.txt`, `neofetch`, `whoami`, `pingusay bonjour`, `history` ou `sudo rm -rf /`.
-
-## Ce qui rend le projet original
-
-- **Aucun niveau dessiné** : le jeu fonctionne sur *n'importe quelle* page, y compris celle du défi principal, et chaque page donne un niveau différent.
-- **Des détournements qui utilisent la vraie sémantique HTML** : `<details>` s'ouvre, `checkbox` se coche, `range` change de valeur, `<form>` reçoit un vrai `submit`, `<dialog>` affiche les cinématiques, `<progress>` et `<meter>` servent de jauges.
-- **Le texte devient vivant** : de vrais mots quittent leur phrase et y retournent ; le boss vole les lettres du titre de la page.
-- **Respect total de la page hôte** : restauration exacte à la sortie, aucune dépendance, aucune requête réseau externe, chargement paresseux, page gérée par un framework laissée intacte.
-- **Pingu fidèle au logo** : redessiné en SVG à partir du logo officiel (trait dégradé bleu → violet → rouge, yeux fermés, bec, blason qui devient le bouclier) et animé en CSS.
-- **Pensé pour le jury** : visite guidée de 16 étapes, vision DOM, chronomètre et temps intermédiaires, record local, bouton « Copier mon score ».
-- **Accessibilité** : vraies boîtes `<dialog>` modales, bulles annoncées (`aria-live`), commandes clavier, manette et tactiles, `prefers-reduced-motion` respecté, pause automatique quand l'onglet est masqué.
-- **Ambiance** : musique chiptune originale et effets sonores générés en WebAudio, écran de kernel panic, titre d'onglet et favicon détournés pendant la partie, easter egg dans la console.
-
-## Configuration et API
-
-Toutes les options passent par `window.PinguKPSConfig` (avant le chargeur) ou par `PinguKPS.start({ config: { … } })`.
 
 | Option | Défaut | Rôle |
 |---|---|---|
-| `launcher` | `true` | affiche le petit Pingu en bas à droite |
-| `launcherTip` | `true` | bulle d'accueil (une seule fois par visiteur) |
-| `music` | `true` | musique chiptune |
-| `credits` | `''` | nom(s) affiché(s) sur l'écran de victoire |
-| `player` | `''` | pseudo du joueur |
-| `enemies` | `6` | nombre de mots corrompus |
+| `enemies` | `5` | nombre de mots échappés |
 | `maxHp` | `3` | cœurs de Pingu |
-| `stealWords` | auto | arracher les mots au texte (désactivé d'office sur une page de framework) |
-| `boss`, `bossHp` | `true`, `12` | boss final et sa vie |
-| `bridges` | `true` | ponts de glace en surlignant du texte |
-| `lasersOffTime` | `8` | durée (s) de coupure des lasers par un interrupteur |
-| `tabTitle` | `true` | détourner le titre d'onglet et le favicon pendant la partie |
-| `scroller` | `''` | sélecteur CSS du conteneur qui défile, si la détection automatique ne suffit pas |
-| `fragments` | `['p1ngu', …]` | morceaux du drapeau |
-| `console` | `true` | message de Pingu dans la console du navigateur |
-| `base` | auto | dossier des fichiers du jeu, si le chargeur ne peut pas le deviner |
+| `letters` | `'PINGU'` | lettres à retrouver |
+| `boss`, `bossHp` | `true`, `3` | le Bug de l'an 2000 et le nombre de sauts pour le battre |
+| `fish` | `10` | poissons posés dans la page |
+| `music` | `true` | musique 8 bits (WebAudio) |
+| `player`, `credits` | `''` | pseudo et crédits de l'écran de victoire |
+| `stealWords` | auto | arracher les mots au texte (désactivé d'office sur une page React, Vue, Angular…) |
+| `bridges`, `tabTitle` | `true` | ponts de glace ; titre d'onglet et favicon détournés |
+| `scroller` | `''` | sélecteur du conteneur qui défile, si la détection automatique ne suffit pas |
+| `launcher`, `launcherTip`, `console` | `true` | petit Pingu en bas à droite, sa bulle d'accueil, message dans la console |
+
+Attributs HTML :
+
+| Attribut | Effet |
+|---|---|
+| `data-pingu="none"` | Pingu ignore cet élément (barre fixe, bannière…) |
+| `data-pingu="ladder"` (ou `platform`, `spring`, `ice`, `portal`, `wall`, `brick`, `chest`, `switch`, `lift`, `checkpoint`) | impose un rôle |
+| `data-pingu-words="off"` | aucun mot n'est arraché à ce bloc |
+| `data-pingu-start` / `data-pingu-start="demo"` | bouton « Jouer » / « Démo » |
 
 ```js
-PinguKPS.start();                                  // lancer (charge le jeu si besoin)
-PinguKPS.start({ tour: true });                    // visite guidée
-PinguKPS.start({ config: { maxHp: 5, player: 'Ada' } });
-PinguKPS.stop();                                   // quitter et restaurer la page
+PinguKPS.start();                     // jouer (charge le jeu si besoin)
+PinguKPS.start({ demo: true });       // démo pas à pas
+PinguKPS.stop();                      // quitter : la page retrouve son état d'origine
 ```
+
+La page peut défiler dans la fenêtre **ou dans un conteneur** (`overflow: auto`). Sur une page gérée par un framework, Pingu ne touche pas aux nœuds texte.
 
 ## Développement
 
-Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent (uniquement pour les outils : le jeu lui-même n'a besoin de rien).
+Il faut [Node.js](https://nodejs.org) 20 ou plus, uniquement pour les outils : le jeu n'a besoin de rien.
 
 ```bash
-npm install          # outils de test (Playwright)
+npm install          # Playwright, pour les tests
 npm run serve        # http://localhost:8765/
-npm run build        # pingu/src/** → pingu/pingu-loader.js et pingu/pingu.js
-npm run check        # vérifie que les fichiers construits sont à jour (CI)
 npm test             # tests de bout en bout
 npm run screenshots  # régénère les captures de docs/
 ```
 
-Sans navigateur Playwright installé, les tests peuvent utiliser Edge ou Chrome déjà présents : `PW_CHANNEL=msedge npm test` (sous PowerShell : `$env:PW_CHANNEL='msedge'; npm test`). Sinon : `npx playwright install chromium`.
+Si Playwright n'a pas son propre navigateur, utilisez Edge ou Chrome : `PW_CHANNEL=msedge npm test` (PowerShell : `$env:PW_CHANNEL='msedge'; npm test`).
 
-Les tests jouent une partie complète en accéléré (fragments, coffre, boss, terminal, victoire) et vérifient que la page est rendue **identique** ; ils couvrent aussi le chargement paresseux, le bouclier, le terminal, la visite guidée, le clavier, une page qui défile dans un conteneur et une page de framework.
+Les tests couvrent :
+
+- une partie complète en accéléré : lettres, coffre, boss, sauvegarde, puis une page **identique** à l'originale ;
+- la démo jouée au clavier ;
+- le refus de sauvegarde sans les lettres ;
+- l'absence de game over ;
+- le chargement paresseux ;
+- une page qui défile dans un conteneur et une page de framework.
 
 ```
-├── index.html               page du projet (elle-même un niveau de démonstration)
-├── assets/                  logo KPS, style et script de la page du projet
+├── index.html          page du projet, façon site perso de 1999 (c'est aussi le niveau)
+├── assets/             logo KPS, logo pixelisé, style et script de la page
 ├── pingu/
-│   ├── pingu-loader.js      ← le seul fichier à inclure (généré)
-│   ├── pingu-base.css       sprite de Pingu et lanceur
-│   ├── pingu.css            interface du jeu
-│   ├── pingu.js             le jeu, chargé à la demande (généré)
-│   └── src/
-│       ├── loader.js        chargeur, déclencheurs, dessin SVG de Pingu
-│       └── game/            01-core … 10-game : physique, monde, joueur, ennemis, boss, interface…
-├── scripts/                 build, serveur local, captures d'écran
-├── tests/                   tests Playwright et pages de test
-└── .github/workflows/       CI (build + tests) et déploiement GitHub Pages
+│   ├── pingu.js        ← le seul fichier à inclure : chargeur, lanceur, dessin SVG de Pingu
+│   ├── pingu.css       Pingu, lanceur et interface du jeu (look Windows 98)
+│   └── game/           le jeu, chargé à la demande : core, input, view, world, player,
+│                       life, enemies, items, ui, game (boucle, démo, victoire)
+├── scripts/            serveur local, captures d'écran
+├── tests/              tests Playwright et pages de test
+└── .github/workflows/  tests et déploiement GitHub Pages
 ```
-
-Les fichiers `pingu/pingu-loader.js` et `pingu/pingu.js` sont générés : modifiez `pingu/src/`, puis `npm run build`.
-
-## Mettre le projet en ligne sur GitHub
-
-```bash
-git remote add origin https://github.com/<votre-compte>/pingouin-prend-la-page.git
-git push -u origin main
-```
-
-Puis, sur GitHub : **Settings → Pages → Source : GitHub Actions**. Le site est publié à chaque push sur `main` à l'adresse `https://<votre-compte>.github.io/pingouin-prend-la-page/`. La CI (onglet **Actions**) reconstruit le jeu et lance les tests à chaque push.
 
 ## Crédits et licence
 
-Projet réalisé pour le défi « Le pingouin prend la page ! » proposé par **KPS — Kernel Panic Systems** (ESIEA Paris) lors de la **Nuit de l'Info 2026**.
+Projet réalisé pour le défi « Le pingouin prend la page ! » proposé par **KPS — Kernel Panic Systems** lors de la **Nuit de l'Info 2026**.
 
 Code sous licence [MIT](LICENSE). **Pingu** et le logo de KPS sont la propriété de KPS et ne sont pas couverts par cette licence.

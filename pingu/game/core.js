@@ -1,13 +1,9 @@
-/*!
- * Pingu prend la page — le jeu · v1.0.0
- * Défi KPS (Kernel Panic Systems, ESIEA Paris) · Nuit de l'Info 2026 · Licence MIT
- * Fichier généré par scripts/build.js à partir de pingu/src/game/*.js : ne pas modifier à la main.
- */
-/* ===== 01-core.js : configuration, utilitaires, sons et musique ===== */
+/* ===== core.js : configuration, utilitaires, sons et musique =====
+   Modules chargés dans l'ordre par pingu/pingu.js : core, input, view, world, player, life, enemies, items, ui, game. */
 (function () {
   'use strict';
   const P = window.PinguKPS;
-  if (!P || !P.pinguHTML) throw new Error('Pingu : inclure pingu/pingu-loader.js, qui charge ce fichier.');
+  if (!P || !P.pinguHTML) throw new Error('Pingu : inclure pingu/pingu.js, qui charge ce fichier.');
 
   /* ---------- Configuration (surchargeable via window.PinguKPSConfig) ---------- */
   P.cfg = Object.assign({
@@ -17,14 +13,12 @@
     jumpV: 720, flapV: 580, springV: 1180, stompV: 560, diveV: 950,
     climbV: 190, slideBoost: 140,
     w: 34, h: 44, slideH: 26,
-    invuln: 1.3, maxHp: 3,
-    shieldMax: 3, shieldRegen: 0.25, firewallRegen: 2, // bouclier KPS : secondes d'énergie, recharge lente / sur un <form>
-    enemies: 6, fish: 3,
-    fragments: ['p1ngu', '_pr3nd', '_l4', '_p4g3', '_!'],
+    invuln: 1.5, maxHp: 3,
+    enemies: 5, fish: 10,
+    letters: 'PINGU',      // les lettres à retrouver dans la page
     stealWords: true,      // mots arrachés au texte (désactivé d'office si un framework JS est détecté)
-    boss: true, bossHp: 12,
+    boss: true, bossHp: 3, // le Bug de l'an 2000 : 3 sauts sur la tête
     bridges: true,         // texte surligné = pont de glace
-    lasersOffTime: 8,      // durée d'un interrupteur (<input type="checkbox">)
     tabTitle: true,        // titre d'onglet et favicon détournés pendant la partie
     scroller: '',          // sélecteur du conteneur qui défile, si ce n'est pas la fenêtre
     player: '',            // pseudo affiché à la victoire
@@ -100,7 +94,6 @@
     flap: () => tone(560, 840, 0.08, 'triangle', 0.06),
     spring: () => tone(180, 900, 0.22, 'sine', 0.09),
     stomp: () => tone(320, 110, 0.12, 'square', 0.05),
-    shoot: () => tone(900, 520, 0.07, 'triangle', 0.05),
     collect: () => { tone(880, 880, 0.08, 'square', 0.04); tone(1320, 1320, 0.16, 'square', 0.04, 0.08); },
     fish: () => { tone(660, 660, 0.07, 'triangle', 0.07); tone(990, 990, 0.12, 'triangle', 0.07, 0.07); },
     hurt: () => tone(220, 70, 0.3, 'sawtooth', 0.05),
@@ -109,13 +102,11 @@
     restore: () => { tone(523, 523, 0.07, 'triangle', 0.06); tone(784, 784, 0.12, 'triangle', 0.06, 0.07); },
     deny: () => { tone(150, 150, 0.12, 'square', 0.05); tone(110, 110, 0.18, 'square', 0.05, 0.13); },
     checkpoint: () => { tone(587, 587, 0.08, 'triangle', 0.06); tone(880, 880, 0.14, 'triangle', 0.06, 0.08); },
-    shield: () => { tone(300, 900, 0.16, 'sine', 0.06); tone(600, 1200, 0.12, 'triangle', 0.03, 0.05); },
-    charge: () => tone(500, 1000, 0.1, 'sine', 0.04),
-    block: () => tone(1400, 700, 0.09, 'triangle', 0.05),
+    bravo: () => [784, 988, 1175].forEach((f, i) => tone(f, f, 0.09, 'square', 0.04, i * 0.07)),
     chest: () => { tone(392, 392, 0.08, 'square', 0.04); tone(523, 523, 0.08, 'square', 0.04, 0.08); tone(784, 784, 0.16, 'square', 0.04, 0.16); },
     click: () => tone(1800, 1200, 0.04, 'square', 0.04),
     bridge: () => tone(1200, 2400, 0.18, 'sine', 0.05),
-    key: () => tone(1500, 1500, 0.02, 'square', 0.015),
+    save: () => tone(400, 1600, 0.05, 'square', 0.015),
     boss: () => { tone(110, 55, 0.6, 'sawtooth', 0.07); tone(220, 110, 0.6, 'square', 0.03, 0.15); },
     bossHit: () => tone(700, 200, 0.14, 'square', 0.06),
     bossDie: () => [880, 660, 523, 392, 262].forEach((f, i) => tone(f, f / 2, 0.18, 'square', 0.05, i * 0.09)),

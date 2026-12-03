@@ -23,53 +23,49 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
     await page.addInitScript(() => { try { localStorage.setItem('pingu-kps-tip', '1'); } catch (e) { /* ignoré */ } });
 
-    // 1. La page du projet, avant de jouer
+    // 1. La page rétro du projet, avant de jouer
     await page.goto(URL);
     await sleep(500);
     await page.screenshot({ path: out('page.png') });
 
-    // 2. En jeu : mots corrompus, fragments, bulle de Pingu
-    await page.evaluate(() => window.PinguKPS.start({ quick: true, config: { music: false } }));
-    await page.waitForFunction(() => window.PinguKPS.state && window.PinguKPS.state.running);
+    // 2. La démo pas à pas : étape « trampoline », la balise à essayer est entourée
+    await page.goto(URL + '?pingu=demo');
+    await page.waitForFunction(() => window.PinguKPS.state && window.PinguKPS.state.demo, null, { timeout: 15000 });
+    await page.evaluate(() => { const P = window.PinguKPS; P.cfg.music = false; P.nextDemoStep(); P.nextDemoStep(); });
+    await sleep(900);
+    await page.screenshot({ path: out('demo.png') });
+
+    // 3. En jeu : lettres, mots échappés, vision DOM
     await page.evaluate(async () => {
       const P = window.PinguKPS, s = P.state;
-      const it = P.world.items.find((i) => i.el.matches && i.el.matches('#histoire h2'));
-      if (it) Object.assign(P.player, { x: it.x + 260, y: it.y - P.cfg.h - 2, vx: 0, vy: 0 });
-      await new Promise((r) => setTimeout(r, 900));
-      s.idleT = 0;
-      P.say('Le texte de la page est mon terrain de jeu ! Les mots corrompus doivent retourner dans leurs phrases.', 9);
+      P.endDemo();
+      const f = s.letters.find((x) => !x.inChest && x.y > 600);
+      if (f) Object.assign(P.player, { x: f.x - 160, y: f.y - 20, vx: 0, vy: 0 });
+      await new Promise((r) => setTimeout(r, 1200));
+      P.toggleVision(true);
+      P.say('Une lettre ! Il m’en faut 5 pour sauvegarder la page 💾', 9);
     });
-    await page.keyboard.down('c'); // bouclier KPS levé
-    await sleep(700);
-    await page.screenshot({ path: out('jeu.png') });
-    await page.keyboard.up('c');
-
-    // 3. Vision DOM : la vraie nature de chaque balise
-    await page.evaluate(() => { const P = window.PinguKPS; P.toggleVision(true); P.say('Vision DOM (V) : chaque balise a un rôle.', 9); });
     await sleep(500);
-    await page.screenshot({ path: out('vision.png') });
+    await page.screenshot({ path: out('jeu.png') });
 
-    // 4. Le boss kernel_panic.exe et le terminal
+    // 4. Le Bug de l'an 2000 et le poste de sauvegarde
     await page.evaluate(async () => {
-      const P = window.PinguKPS, s = P.state;
+      const P = window.PinguKPS, s = P.state, wait = (ms) => new Promise((r) => setTimeout(r, ms));
       P.toggleVision(false);
-      s.frags.forEach((f) => { f.inChest = false; Object.assign(P.player, { x: f.x, y: f.y, vx: 0, vy: 0 }); });
-      for (let k = 0; k < 30 && !s.frags.every((f) => f.taken); k++) {
-        const f = s.frags.find((x) => !x.taken);
-        Object.assign(P.player, { x: f.x, y: f.y, vx: 0, vy: 0 });
-        await new Promise((r) => setTimeout(r, 120));
+      for (const f of s.letters) {
+        f.inChest = false;
+        for (let k = 0; k < 10 && !f.taken; k++) { Object.assign(P.player, { x: f.x, y: f.y, vx: 0, vy: 0 }); await wait(120); }
       }
-      for (let k = 0; k < 50 && !s.boss; k++) await new Promise((r) => setTimeout(r, 100));
-      await new Promise((r) => setTimeout(r, 1800));
-      const t = P.term;
-      Object.assign(P.player, { x: Math.max(20, t.x - 220), y: t.y - 60, vx: 0, vy: 0 });
-      s.hp = P.cfg.maxHp;
+      for (let k = 0; k < 50 && !s.boss; k++) await wait(100);
+      await wait(1800);
+      const t = P.disk;
+      Object.assign(P.player, { x: Math.max(20, t.x - 260), y: t.y - 60, vx: 0, vy: 0 });
       P.player.invuln = 99;
-      P.hitBoss(3);
+      P.hitBoss(1);
     });
     await sleep(900);
     await page.screenshot({ path: out('boss.png') });
-    console.log('✓ docs/page.png, docs/jeu.png, docs/vision.png, docs/boss.png');
+    console.log('✓ docs/page.png, docs/demo.png, docs/jeu.png, docs/boss.png');
   } finally {
     await browser.close();
     server.kill();

@@ -9,6 +9,7 @@ module.exports = defineConfig({
   testDir: 'tests',
   timeout: 60_000,
   fullyParallel: true,
+  workers: 2, // chaque partie tourne à plein régime : au-delà, les navigateurs se disputent le processeur
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
