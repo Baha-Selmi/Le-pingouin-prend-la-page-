@@ -188,13 +188,15 @@
     // --- Saut, battement d'ailes, traversée de plateforme (↓ + saut) ---
     if (pg.ground) { pg.coyote = 0.09; pg.flaps = 1; } else pg.coyote = Math.max(0, pg.coyote - dt);
     pg.buffer = wantJump ? 0.12 : Math.max(0, pg.buffer - dt);
+    // ↓ seul (appui frais) sur une plateforme traversable : on passe à travers. Si Pingu court vite, c'est une glissade.
+    const under = pg.ground;
+    if (H.down && under && under.el && !pg.climb && !P.SOLID.has(under.role) && under.role !== 'disk' && Math.abs(pg.vx) <= 70) {
+      Object.assign(pg, { dropEl: under.el, dropT: 0.3, ground: null, buffer: 0, coyote: 0 });
+      pg.y += 2;
+      if (pg.slide) P.setSlide(pg, false);
+    }
     if (pg.buffer > 0) {
-      const g = pg.ground;
-      if (I.down && g && g.el && !P.SOLID.has(g.role) && g.role !== 'disk') {
-        Object.assign(pg, { dropEl: g.el, dropT: 0.3, ground: null, buffer: 0, coyote: 0 });
-        pg.y += 2;
-        if (pg.slide) P.setSlide(pg, false);
-      } else if (pg.coyote > 0) {
+      if (pg.coyote > 0) {
         if (pg.slide) P.setSlide(pg, false);
         Object.assign(pg, { vy: -c.jumpV, ground: null, coyote: 0, buffer: 0, jumpHeld: true });
         s.stats.jumps++;
