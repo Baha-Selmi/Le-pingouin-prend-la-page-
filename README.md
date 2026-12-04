@@ -1,6 +1,6 @@
-# Le pingouin prend la page ! 🐧
+# Le pingouin prend la page !
 
-**▶ Jouer en ligne : https://baha-selmi.github.io/Le-pingouin-prend-la-page-/**
+**Jouer en ligne : https://le-pingouin-prend-la-page.vercel.app/**
 (rien à installer : la page s'ouvre dans le navigateur, le jeu se lance depuis la page principale).
 
 **Pingu, la mascotte de KPS, transforme la page HTML que vous lisez en jeu de plateforme en pixel art.** Les paragraphes sont des plateformes, les boutons des trampolines, les listes des échelles, les liens des téléporteurs… Le niveau, c'est la page. Et la campagne compte **3 pages, 3 niveaux, 3 boss**.
@@ -26,15 +26,15 @@ Défi **« Le pingouin prend la page ! »** de **KPS — Kernel Panic Systems**,
 
 | Niveau | Page | Lettres | Boss | Ce qui change |
 |---|---|---|---|---|
-| 1 · **Néo-Paris** | `index.html` | P I N G U | **GLITCH** 👾, virus pixelisé (3 PV) | la ville néon au crépuscule |
-| 2 · **La galerie du Nuage** | `galerie.html` | K P S | **SPAM-BOT** 📨 (4 PV) : tirs en éventail, **pop-ups** qui tombent (en chute ils font mal, posés ce sont des plateformes) | le musée des réussites du Web, de 2006 à 2046, sur une île flottante |
+| 1 · **Néo-Paris** | `index.html` | P I N G U | **GLITCH**, virus pixelisé (3 PV) | la ville néon au crépuscule |
+| 2 · **La galerie du Nuage** | `galerie.html` | K P S | **SPAM-BOT** (4 PV) : tirs en éventail, **pop-ups** qui tombent (en chute ils font mal, posés ce sont des plateformes) | le musée des réussites du Web, de 2006 à 2046, sur une île flottante |
 | 3 · **Le Noyau** | `noyau.html` | 2 0 4 6 | **NULL** (5 PV) : **efface des blocs** de la page (ils clignotent d'abord), **phase 2** à mi-vie | l'aube de 2046 : soleil rayé, grille en perspective |
 
 Dans chaque niveau :
 
-1. 🔤 **Trouver les lettres** cachées dans la page (l'une dort dans un coffre `<details>`).
-2. 👾 **Battre le boss**, qui a piraté le titre `<h1>` : il clignote avant d'attaquer, plonge sur Pingu, puis reste **étourdi** un instant. C'est là qu'il faut lui sauter sur la tête.
-3. ☁ **Sauvegarder la page dans le Nuage**, à la borne tout en bas : un vrai `<form>` avec une `<progress>`, soumis pour de bon. La borne **téléporte** ensuite Pingu au niveau suivant.
+1. **Trouver les lettres** cachées dans la page (l'une dort dans un coffre `<details>`).
+2. **Battre le boss**, qui a piraté le titre `<h1>` : il clignote avant d'attaquer, plonge sur Pingu, puis reste **étourdi** un instant. C'est là qu'il faut lui sauter sur la tête.
+3. **Sauvegarder la page dans le Nuage**, à la borne tout en bas : un vrai `<form>` avec une `<progress>`, soumis pour de bon. La borne **téléporte** ensuite Pingu au niveau suivant.
 
 En chemin, on saute sur les **mots échappés** pour les renvoyer dans leur phrase. On mange des **poissons** pour regagner des cœurs. Si Pingu a la tête qui tourne, il repart du **dernier drapeau** avec tous ses cœurs.
 
@@ -60,7 +60,7 @@ En chemin, on saute sur les **mots échappés** pour les renvoyer dans leur phra
 
 Ouvrez la page, puis cliquez sur **▶ Jouer** ou sur **Démo pas à pas**. Vous pouvez aussi cliquer sur le petit Pingu en bas à droite, ou taper le code Konami (↑ ↑ ↓ ↓ ← → ← → B A).
 
-Liens directs : [`?pingu`](https://baha-selmi.github.io/Le-pingouin-prend-la-page-/?pingu) lance la partie, [`?pingu=demo`](https://baha-selmi.github.io/Le-pingouin-prend-la-page-/?pingu=demo) lance la démo, [`galerie.html?pingu`](https://baha-selmi.github.io/Le-pingouin-prend-la-page-/galerie.html?pingu) et [`noyau.html?pingu`](https://baha-selmi.github.io/Le-pingouin-prend-la-page-/noyau.html?pingu) lancent directement les niveaux 2 et 3.
+Liens directs : [`?pingu`](https://le-pingouin-prend-la-page.vercel.app/?pingu) lance la partie, [`?pingu=demo`](https://le-pingouin-prend-la-page.vercel.app/?pingu=demo) lance la démo, [`galerie.html?pingu`](https://le-pingouin-prend-la-page.vercel.app/galerie.html?pingu) et [`noyau.html?pingu`](https://le-pingouin-prend-la-page.vercel.app/noyau.html?pingu) lancent directement les niveaux 2 et 3.
 
 | Touche | Action |
 |---|---|
@@ -176,7 +176,9 @@ La page peut défiler dans la fenêtre **ou dans un conteneur** (`overflow: auto
 
 ## Mise en ligne
 
-Chaque push sur `main` publie le site sur **GitHub Pages** (`.github/workflows/pages.yml`) : `index.html`, `galerie.html`, `noyau.html`, `assets/`, `pingu/` et `docs/`. Les tests tournent aussi à chaque push (`.github/workflows/ci.yml`).
+Le site est hébergé sur **Vercel** : https://le-pingouin-prend-la-page.vercel.app/
+
+La configuration est dans `vercel.json` : la commande de build copie les fichiers du site dans `public/`, qui est le dossier publié. Seuls `index.html`, `galerie.html`, `noyau.html`, `assets/`, `pingu/` et `docs/` sont publiés. Chaque push sur `main` redéploie le site. Les tests tournent aussi à chaque push (`.github/workflows/ci.yml`).
 
 ## Développement
 
@@ -214,11 +216,12 @@ Les 15 tests couvrent :
 │                       life, enemies (mots + 3 boss), items, ui, game (campagne, boucle, démo)
 ├── scripts/            serveur local, captures d'écran, police pixel, dessins des décors
 ├── tests/              tests Playwright et pages de test
-└── .github/workflows/  tests et déploiement GitHub Pages
+├── vercel.json         configuration de l'hébergement Vercel
+└── .github/workflows/  tests automatiques (CI)
 ```
 
 ## Crédits et licence
 
-Projet réalisé pour le défi « Le pingouin prend la page ! » proposé par **KPS — Kernel Panic Systems** lors de la **Nuit de l'Info 2026**.
+Projet réalisé par l'équipe **EPI_HUNTERS** (étudiants de l'EPI) pour le défi « Le pingouin prend la page ! » proposé par **KPS — Kernel Panic Systems** lors de la **Nuit de l'Info 2026**.
 
 Code sous licence [MIT](LICENSE). **Pingu** et le logo de KPS sont la propriété de KPS et ne sont pas couverts par cette licence.

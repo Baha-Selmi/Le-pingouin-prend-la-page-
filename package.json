@@ -2,6 +2,12 @@
   "name": "pingouin-prend-la-page",
   "version": "4.0.0",
   "description": "An 2046 : Pingu, la mascotte de KPS, transforme n'importe quelle page HTML en jeu de plateforme en pixel art, une campagne de 3 pages et 3 boss. Défi KPS — Nuit de l'Info 2026.",
+  "homepage": "https://le-pingouin-prend-la-page.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Baha-Selmi/Le-pingouin-prend-la-page-.git"
+  },
+  "author": "Équipe EPI_HUNTERS",
   "private": true,
   "license": "MIT",
   "scripts": {
