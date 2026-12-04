@@ -23,7 +23,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
     await page.addInitScript(() => { try { localStorage.setItem('pingu-kps-tip', '1'); } catch (e) { /* ignoré */ } });
 
-    // 1. La page rétro du projet, avant de jouer
+    // 1. La page du projet (Néo-Paris, 2046), avant de jouer
     await page.goto(URL);
     await sleep(500);
     await page.screenshot({ path: out('page.png') });
@@ -43,12 +43,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       if (f) Object.assign(P.player, { x: f.x - 160, y: f.y - 20, vx: 0, vy: 0 });
       await new Promise((r) => setTimeout(r, 1200));
       P.toggleVision(true);
-      P.say('Une lettre ! Il m’en faut 5 pour sauvegarder la page 💾', 9);
+      P.say('Une lettre ! Il m’en faut 5 pour sauvegarder la page dans le Nuage ☁', 9);
     });
     await sleep(500);
     await page.screenshot({ path: out('jeu.png') });
 
-    // 4. Le Bug de l'an 2000 et le poste de sauvegarde
+    // 4. GLITCH, le virus de 2046, et la borne Nuage
     await page.evaluate(async () => {
       const P = window.PinguKPS, s = P.state, wait = (ms) => new Promise((r) => setTimeout(r, ms));
       P.toggleVision(false);

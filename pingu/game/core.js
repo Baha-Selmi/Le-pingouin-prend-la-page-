@@ -17,7 +17,7 @@
     enemies: 5, fish: 10,
     letters: 'PINGU',      // les lettres à retrouver dans la page
     stealWords: true,      // mots arrachés au texte (désactivé d'office si un framework JS est détecté)
-    boss: true, bossHp: 3, // le Bug de l'an 2000 : 3 sauts sur la tête
+    boss: true, bossHp: 3, // GLITCH, le virus de 2046 : 3 sauts sur la tête
     bridges: true,         // texte surligné = pont de glace
     tabTitle: true,        // titre d'onglet et favicon détournés pendant la partie
     scroller: '',          // sélecteur du conteneur qui défile, si ce n'est pas la fenêtre

@@ -1,4 +1,4 @@
-/* ===== enemies.js : mots échappés et boss final, le Bug de l'an 2000 ===== */
+/* ===== enemies.js : mots échappés et boss final, GLITCH, le virus de 2046 ===== */
 (function () {
   'use strict';
   const P = window.PinguKPS;
@@ -118,7 +118,7 @@
     if (!silent) {
       P.addScore(100, e.x + e.w / 2, e.y);
       P.sfx('restore');
-      P.burst(e.x + e.w / 2, e.y + e.h / 2, '#2ec27e', 8);
+      P.burst(e.x + e.w / 2, e.y + e.h / 2, '#5dff9a', 8);
       P.tip('restore', e.hole ? 'Le mot retourne à sa place dans sa phrase !' : 'Mot remis à sa place !');
     }
     const el = e.el;
@@ -137,9 +137,22 @@
     P.updateHUD();
   };
 
-  /* ---------- Boss final : le Bug de l'an 2000 ----------
-     Quand les 5 lettres sont trouvées, il vole le <h1> de la page lettre par lettre, garde la sauvegarde
+  /* ---------- Boss final : GLITCH, le virus de 2046 ----------
+     Quand les 5 lettres sont trouvées, il pirate le <h1> de la page lettre par lettre, bloque la borne Nuage
      et lance ses lettres sur Pingu. 3 sauts sur la tête le battent. Sa vie est une vraie <progress>. */
+  const VIRUS = P.pixelArt([
+    '..p...p...p..',
+    '...p..p..p...',
+    '...ppppppp...',
+    '..pmmmmmmmp..',
+    'pppmWWmWWmppp',
+    '..pmWKmKWmp..',
+    '..pmmmmmmmp..',
+    'pppmzzzzzmppp',
+    '..pmmmmmmmp..',
+    '...ppppppp...',
+    '..p...p...p..',
+  ], { p: '#ff4fd8', m: '#7a2dbd', W: '#ffffff', K: '#0d0a2e', z: '#6ff0ff' });
   P.spawnBoss = function () {
     const s = P.state, t = P.disk;
     if (!P.cfg.boss || s.boss || !t || s.won) return;
@@ -151,7 +164,8 @@
     const letters = Array.from(text.toUpperCase());
     if (h1) P.addClass(h1, 'pingu-stolen');
     const el = P.$('div', 'pg-boss',
-      '<div class="pg-boss-bar"><span>BUG2000.EXE</span><progress max="' + P.cfg.bossHp + '" value="' + P.cfg.bossHp + '"></progress></div>' +
+      '<div class="pg-boss-bar"><span>GLITCH.VIRUS</span><progress max="' + P.cfg.bossHp + '" value="' + P.cfg.bossHp + '"></progress></div>' +
+      '<span class="pg-boss-face">' + VIRUS + '</span>' +
       '<div class="pg-boss-word">' + letters.map((ch, i) => '<span style="--i:' + i + '">' + (ch === ' ' ? '&nbsp;' : P.esc(ch)) + '</span>').join('') + '</div>');
     P.root.appendChild(el);
     const w = el.offsetWidth || 200, h = el.offsetHeight || 60;
@@ -166,7 +180,7 @@
     s.surpriseT = 1.6;
     P.sfx('boss');
     P.music.play('boss');
-    P.say('Oh non ! Le <b>Bug de l’an 2000</b> a volé le titre de la page ! Saute-lui sur la tête quand il descend.', 4.5);
+    P.say('Alerte ! <b>GLITCH</b>, le virus de 2046, a piraté le titre de la page ! Saute-lui sur la tête quand il plonge.', 4.5);
   };
 
   function bossHome(b) {
@@ -195,7 +209,7 @@
     b.hitT = 0.8;
     b.bar.value = b.hp;
     P.sfx('bossHit');
-    P.burst(b.x + b.w / 2, b.y + b.h / 2, ['#e73333', '#6c487d', '#ffffff'], 8);
+    P.burst(b.x + b.w / 2, b.y + b.h / 2, ['#ff4fd8', '#6ff0ff', '#ffffff'], 8);
     P.addScore(50 * n, b.x + b.w / 2, b.y);
     if (b.hp > 0) P.say('Bien joué ! Encore ' + b.hp + ' fois !', 1.8);
     if (b.hp <= 0) P.defeatBoss();
@@ -211,7 +225,7 @@
     P.sfx('bossDie');
     P.music.play('page');
     P.addScore(1000, b.x + b.w / 2, b.y);
-    P.burst(b.x + b.w / 2, b.y + b.h / 2, ['#3352a0', '#6c487d', '#e73333', '#ffd166'], 26);
+    P.burst(b.x + b.w / 2, b.y + b.h / 2, ['#6ff0ff', '#ff4fd8', '#5dff9a', '#ffd84f'], 26);
     // Les lettres rentrent dans le <h1> d'où elles viennent.
     const spans = Array.from(b.el.querySelectorAll('.pg-boss-word span'));
     const hr = b.h1 ? b.h1.getBoundingClientRect() : null;
@@ -228,8 +242,8 @@
       b.el.remove();
       if (b.h1) { P.unpoke(b.h1); P.poke(b.h1, 'pingu-land'); }
     }, 1100);
-    if (P.disk) { P.disk.el.classList.add('ready'); P.disk.out.textContent = 'Prêt ! Viens ici, Pingu 💾'; }
-    P.say('Le Bug de l’an 2000 est vaincu ! Le titre retourne à sa place. Vite, la <b>sauvegarde 💾</b> tout en bas ⬇', 4);
+    if (P.disk) { P.disk.el.classList.add('ready'); P.disk.out.textContent = 'Prêt ! Viens ici, Pingu ☁'; }
+    P.say('<b>GLITCH</b> est effacé ! Le titre retourne à sa place. Vite, la <b>borne Nuage ☁</b> tout en bas ⬇', 4);
   };
 
   P.updateBoss = function (dt, pg) {
@@ -290,7 +304,7 @@
       if (u.life > 0) for (const it of P.near(u.y, u.y + u.h)) if (P.SOLID.has(it.role) && P.overlap(u, it)) { u.life = 0; break; }
       if (u.y > W.docH || u.y < -50 || u.x < -50 || u.x > W.docW + 50) u.life = 0;
       if (u.life > 0) return true;
-      P.burst(u.x + 9, u.y + 11, '#e73333', 4);
+      P.burst(u.x + 9, u.y + 11, '#ff4fd8', 4);
       u.el.remove();
       return false;
     });

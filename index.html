@@ -3,22 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Le pingouin prend la page ! · Pingu, la mascotte de KPS</title>
-  <meta name="description" content="Pingu, la mascotte de KPS, transforme cette page HTML en jeu de plateforme : chaque balise devient un élément de jeu. Défi KPS — Nuit de l'Info 2026.">
-  <meta name="theme-color" content="#008080">
-  <link rel="icon" href="assets/pingu-pixel.png" type="image/png">
+  <title>Le pingouin prend la page ! · Pingu, la mascotte de KPS, en 2046</title>
+  <meta name="description" content="An 2046 : Pingu, la mascotte de KPS, transforme cette page HTML en jeu de plateforme en pixel art. Chaque balise devient un élément de jeu. Défi KPS — Nuit de l'Info 2026.">
+  <meta name="theme-color" content="#262435">
+  <link rel="icon" href="assets/pingu-2046.svg" type="image/svg+xml">
+  <link rel="preload" href="pingu/pixel-2046.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
   <!-- La seule ligne à ajouter dans n'importe quelle page pour y inviter Pingu : -->
   <script src="pingu/pingu.js" defer></script>
   <script src="assets/site.js" defer></script>
 </head>
 <body id="top">
-  <header class="win menubar">
-    <a class="brand" href="#histoire"><img src="assets/pingu-pixel.png" alt="" width="32" height="32"><span>PINGU.EXE</span></a>
+  <header class="topbar">
+    <a class="brand" href="#histoire"><img src="assets/pingu-2046.svg" alt="" width="34" height="44"><span>PINGU-OS</span><small>v20.46</small></a>
     <nav aria-label="Sommaire">
       <ul>
         <li><a href="#histoire">Histoire</a></li>
-        <li><a href="#demo">Comment jouer</a></li>
+        <li><a href="#demo">Jouer</a></li>
         <li><a href="#balises">Balises</a></li>
         <li><a href="#partie">Options</a></li>
         <li><a href="#integrer">Intégrer</a></li>
@@ -26,92 +27,97 @@
     </nav>
   </header>
 
-  <main>
-    <section class="win hero">
-      <div class="title"><span>Bienvenue.htm</span><i aria-hidden="true">_ □ ×</i></div>
-      <div class="body">
-        <img class="pixel big" src="assets/pingu-pixel.png" alt="Pingu, la mascotte de KPS, en pixel art" width="192" height="192">
-        <div>
-          <h1 class="wordart">Le pingouin prend la page&nbsp;!</h1>
-          <p class="lead">Un jeu de plateforme qui se joue <b>dans</b> la page que vous lisez. Les textes sont des plateformes, les boutons des trampolines, les listes des échelles… <b>Le niveau, c’est la page.</b></p>
-          <p class="cta">
-            <button type="button" class="btn big" data-pingu-start>▶ Jouer</button>
-            <button type="button" class="btn big" data-pingu-start="demo">🎓 Démo pas à pas</button>
-          </p>
-          <p class="counter">Vous êtes le visiteur n° <span>001999</span> · Konami : ↑ ↑ ↓ ↓ ← → ← → B A</p>
-        </div>
+  <section class="hero" aria-labelledby="titre">
+    <div class="hero-in">
+      <div class="hero-text">
+        <p class="kicker">KPS · Nuit de l’Info 2026 · Néo-Paris, an 2046</p>
+        <h1 id="titre">Le pingouin prend la page&nbsp;!</h1>
+        <p class="lead">Un jeu de plateforme en pixels qui se joue <b>dans</b> la page que vous lisez. Les textes sont des plateformes, les boutons des trampolines, les listes des échelles… <b>Le niveau, c’est la page.</b></p>
+        <p class="cta">
+          <button type="button" class="btn big" data-pingu-start>▶ Jouer</button>
+          <button type="button" class="btn big ghost" data-pingu-start="demo">Démo pas à pas</button>
+        </p>
+        <p class="counter">Pages sauvées depuis 2046 : <span>004096</span> · Konami : ↑ ↑ ↓ ↓ ← → ← → B A</p>
       </div>
-      <div class="marquee" aria-hidden="true"><span>★ ALERTE : le Bug de l’an 2000 a croqué cette page ! ★ Pingu, la mascotte de KPS, arrive à la rescousse ★ Retrouve les lettres P I N G U ★ Sauvegarde la page sur disquette 💾 ★</span></div>
-    </section>
+      <img class="hero-pingu" src="assets/pingu-2046.svg" alt="Pingu, la mascotte de KPS, en pixel art" width="136" height="176">
+    </div>
+  </section>
+  <div class="ticker" aria-hidden="true"><span>★ ALERTE : le virus GLITCH a piraté cette page ! ★ Pingu, la mascotte de KPS, chausse ses bottes à réaction ★ Retrouve les lettres P I N G U ★ Sauvegarde la page dans le Nuage ☁ ★</span></div>
 
-    <section id="histoire" class="win">
-      <div class="title"><h2>L’histoire</h2><i aria-hidden="true">_ □ ×</i></div>
+  <main>
+    <section id="histoire" class="panel">
+      <div class="title"><h2>L’histoire</h2><i aria-hidden="true"></i></div>
       <div class="body story">
         <div>
-          <p><b>31 décembre 1999, 23 h 59.</b> Toute la planète retient son souffle. À minuit pile, le <b>Bug de l’an 2000</b> 🐛 sort de l’horloge et croque cette page&nbsp;: les cinq lettres <b>P·I·N·G·U</b> s’envolent et des mots s’échappent de leurs phrases.</p>
-          <p>Pingu, la mascotte de KPS, saute hors de son blason. Il bondit de paragraphe en paragraphe, grimpe aux listes, rebondit sur les boutons et glisse sur les formulaires comme sur la banquise.</p>
+          <p><b>An 2046.</b> Les pages du Web ne dorment plus sur des disquettes&nbsp;: elles flottent dans le <b>Nuage</b>, au-dessus de la ville néon. Mais cette nuit, <b>GLITCH</b> 👾, un virus tout en pixels, s’est faufilé dans cette page. Les cinq lettres <b>P·I·N·G·U</b> se sont dispersées et des mots se sont échappés de leurs phrases.</p>
+          <p>Pingu, la mascotte de KPS, chausse ses <b>bottes à réaction</b>. Il bondit de paragraphe en paragraphe, grimpe aux listes, rebondit sur les boutons et glisse sur les formulaires comme sur la banquise.</p>
           <ol class="acts">
             <li><b>Trouve les 5 lettres</b> P I N G U cachées dans la page (une dort dans un coffre).</li>
-            <li><b>Saute 3 fois</b> sur la tête du Bug de l’an 2000.</li>
-            <li><b>Sauvegarde la page</b> sur disquette, tout en bas. 💾</li>
+            <li><b>Saute 3 fois</b> sur la tête de GLITCH, le virus.</li>
+            <li><b>Sauvegarde la page dans le Nuage</b>, à la borne tout en bas. ☁</li>
           </ol>
           <p class="note">Pas de game over&nbsp;: si Pingu a la tête qui tourne, il repart du dernier drapeau. Parfait pour jouer en famille.</p>
         </div>
         <figure class="mascot">
-          <img src="assets/kps-pingu-logo.png" alt="Logo de KPS : Pingu le pingouin dans un blason, trait dégradé bleu, violet et rouge" width="180" height="180">
-          <figcaption>Le logo officiel de KPS</figcaption>
+          <div class="duo">
+            <img src="assets/kps-pingu-logo.png" alt="Logo de KPS : Pingu le pingouin dans un blason, trait dégradé bleu, violet et rouge" width="120" height="120">
+            <img class="px" src="assets/pingu-2046.svg" alt="Le même Pingu, dessiné en pixels pour 2046" width="68" height="88">
+          </div>
+          <figcaption>Le logo de KPS… et Pingu version 2046, en pixels.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section id="demo" class="win">
-      <div class="title"><h2>Comment jouer&nbsp;?</h2><i aria-hidden="true">_ □ ×</i></div>
+    <section id="demo" class="panel">
+      <div class="title"><h2>Comment jouer&nbsp;?</h2><i aria-hidden="true"></i></div>
       <div class="body cols">
         <ul class="keys">
           <li><kbd>←</kbd> <kbd>→</kbd> marcher (ZQSD / WASD aussi)</li>
-          <li><kbd>Espace</kbd> sauter, encore une fois pour voler</li>
+          <li><kbd>Espace</kbd> sauter, encore une fois pour le turbo des bottes</li>
           <li><kbd>↑</kbd> grimper, prendre un téléporteur</li>
-          <li><kbd>↓</kbd> glisser, plonger en l’air</li>
+          <li><kbd>↓</kbd> descendre d’une plateforme, glisser, plonger</li>
           <li><kbd>V</kbd> vision DOM · <kbd>P</kbd> pause · <kbd>Échap</kbd> quitter</li>
         </ul>
         <div>
           <p>Jamais joué&nbsp;? La <b>démo pas à pas</b> te fait essayer chaque geste toi-même, un par un, sur les vraies balises de cette page. Deux minutes, et tu sais tout.</p>
-          <p><button type="button" class="btn" data-pingu-start="demo">🎓 Lancer la démo</button></p>
-          <p class="note">Manette reconnue automatiquement. Sur téléphone, des boutons tactiles apparaissent.</p>
+          <p><button type="button" class="btn" data-pingu-start="demo">Lancer la démo</button></p>
+          <p class="note">Rien à installer&nbsp;: ça marche dans le navigateur, au clavier, à la manette ou au doigt (des boutons tactiles apparaissent sur téléphone).</p>
         </div>
       </div>
     </section>
 
-    <hr class="rainbow">
+    <hr class="neon">
 
-    <section id="balises" class="win">
-      <div class="title"><h2>Chaque balise est un élément de jeu</h2><i aria-hidden="true">_ □ ×</i></div>
+    <section id="balises" class="panel">
+      <div class="title"><h2>Chaque balise est un élément de jeu</h2><i aria-hidden="true"></i></div>
       <div class="body">
-        <p>Au lancement, Pingu lit le DOM et donne un rôle à chaque élément visible. Rien n’est dessiné à l’avance. En jeu, <kbd>V</kbd> affiche la « vision DOM ».</p>
+        <p>Au lancement, Pingu lit le DOM et donne un rôle à chaque élément visible. Rien n’est dessiné à l’avance. En jeu, <kbd>V</kbd> affiche la «&nbsp;vision DOM&nbsp;».</p>
         <table class="roles">
-          <caption>Ce tableau est lui-même un mur de briques cassables 🧱</caption>
+          <caption>Ce tableau est lui-même un mur de briques cassables</caption>
           <thead><tr><th scope="col">Balise</th><th scope="col">Devient</th><th scope="col">Comment ça marche</th></tr></thead>
           <tbody>
-            <tr><td><code>&lt;p&gt;</code> <code>&lt;div&gt;</code></td><td>plateforme</td><td>on la traverse par-dessous</td></tr>
+            <tr><td><code>&lt;p&gt;</code> <code>&lt;div&gt;</code></td><td>plateforme</td><td>on la traverse par-dessous, <kbd>↓</kbd> pour en descendre</td></tr>
             <tr><td><code>&lt;h1&gt;</code>–<code>&lt;h3&gt;</code></td><td>drapeau</td><td>Pingu y repart s’il a la tête qui tourne</td></tr>
             <tr><td><code>&lt;ul&gt;</code> <code>&lt;ol&gt;</code></td><td>échelle</td><td><kbd>↑</kbd> pour grimper</td></tr>
             <tr><td><code>&lt;button&gt;</code></td><td>trampoline</td><td>boing&nbsp;!</td></tr>
             <tr><td><code>&lt;input&gt;</code> <code>&lt;select&gt;</code></td><td>glace</td><td>ça glisse</td></tr>
             <tr><td><code>&lt;a href="#…"&gt;</code></td><td>téléporteur</td><td><kbd>↑</kbd> dessus</td></tr>
             <tr><td><code>&lt;img&gt;</code></td><td>mur</td><td>solide</td></tr>
-            <tr><td><code>&lt;td&gt;</code></td><td>brique</td><td>plonge dessus pour la casser</td></tr>
+            <tr><td><code>&lt;td&gt;</code></td><td>brique</td><td>coup de tête ou plongeon pour la casser</td></tr>
             <tr><td><code>&lt;details&gt;</code></td><td>coffre</td><td>saute dessus, il s’ouvre pour de vrai</td></tr>
             <tr><td><code>checkbox</code> <code>radio</code></td><td>case bonus</td><td>se coche et fait pleuvoir des poissons</td></tr>
             <tr><td><code>range</code></td><td>ascenseur</td><td>sa valeur suit l’altitude</td></tr>
             <tr><td>texte surligné</td><td>pont de glace</td><td>créé à la souris</td></tr>
             <tr><td>mots du texte</td><td>mots échappés</td><td>saute dessus&nbsp;: ils rentrent dans leur phrase</td></tr>
+            <tr><td><code>&lt;h1&gt;</code></td><td>boss</td><td>GLITCH pirate le titre, 3 sauts pour l’effacer</td></tr>
+            <tr><td><code>&lt;form&gt;</code> <code>&lt;progress&gt;</code></td><td>borne Nuage</td><td>la page y est sauvegardée pour de bon</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section id="partie" class="win">
-      <div class="title"><h2>Options de la partie</h2><i aria-hidden="true">_ □ ×</i></div>
+    <section id="partie" class="panel">
+      <div class="title"><h2>Options de la partie</h2><i aria-hidden="true"></i></div>
       <form id="reglages" class="body settings">
         <fieldset>
           <legend>Réglages</legend>
@@ -121,7 +127,7 @@
             <select name="difficulte">
               <option value="facile">Banquise (5 cœurs)</option>
               <option value="normal" selected>Normal (3 cœurs)</option>
-              <option value="dur">Tempête (1 cœur)</option>
+              <option value="dur">Tempête solaire (1 cœur)</option>
             </select>
           </label>
           <label class="check"><input name="musique" type="checkbox" checked> Musique 8 bits</label>
@@ -130,17 +136,17 @@
             <label class="check"><input name="mode" type="radio" value="demo"> Démo pas à pas</label>
           </div>
         </fieldset>
-        <button type="submit" class="btn big">OK, on joue&nbsp;! 🐧</button>
+        <button type="submit" class="btn big">OK, on joue&nbsp;!</button>
       </form>
     </section>
 
-    <section id="integrer" class="win">
-      <div class="title"><h2>Inviter Pingu sur votre page</h2><i aria-hidden="true">_ □ ×</i></div>
+    <section id="integrer" class="panel">
+      <div class="title"><h2>Inviter Pingu sur votre page</h2><i aria-hidden="true"></i></div>
       <div class="body">
         <p>Copiez le dossier <code>pingu/</code> à côté de votre page et ajoutez une seule ligne&nbsp;:</p>
         <pre><code>&lt;script src="pingu/pingu.js" defer&gt;&lt;/script&gt;</code></pre>
         <p>Pingu apparaît en bas à droite&nbsp;: un clic et la page devient un niveau. Le jeu n’est téléchargé qu’au moment de jouer, et en quittant, la page retrouve exactement son état d’origine.</p>
-        <p>Glissez ce lien dans vos favoris pour lancer Pingu sur n’importe quel site&nbsp;: <a id="bookmarklet" class="btn" href="#integrer">🐧 Pingu partout</a> <span id="bookmarklet-note" class="note"></span></p>
+        <p>Glissez ce lien dans vos favoris pour lancer Pingu sur n’importe quel site&nbsp;: <a id="bookmarklet" class="btn ghost" href="#integrer">Pingu partout</a> <span id="bookmarklet-note" class="note"></span></p>
         <details>
           <summary>Astuces de pro (ceci est un coffre)</summary>
           <p>Surligne du texte à la souris&nbsp;: il devient un pont de glace pendant quelques secondes. Pratique pour attraper une lettre perchée&nbsp;!</p>
@@ -151,10 +157,10 @@
 
   <footer class="foot">
     <p class="badges" aria-label="Badges">
-      <span class="badge b1">HTML<br>4.01</span><span class="badge b2">Fait avec<br>Bloc-notes</span><span class="badge b3">Vu en<br>800×600</span><span class="badge b4">Pingu<br>inside</span><span class="badge b5">Y2K<br>ready ?</span>
+      <span class="badge b1">HTML<br>2046</span><span class="badge b2">Dessiné<br>en pixels</span><span class="badge b3">Anti-<br>GLITCH</span><span class="badge b4">Pingu<br>inside</span><span class="badge b5">Vu en<br>16K</span>
     </p>
     <p><a href="#top">↑ Retour en haut</a> · <a href="#demo">Comment jouer</a> · <a href="#balises">Les balises</a></p>
-    <p class="small">Défi « Le pingouin prend la page ! » de KPS — Nuit de l’Info 2026. HTML, CSS et JavaScript, sans dépendance ni fichier son. Pingu et le logo sont la propriété de KPS. Code sous licence MIT.</p>
+    <p class="small">Défi « Le pingouin prend la page ! » de KPS — Nuit de l’Info 2026, une histoire qui se passe en 2046. HTML, CSS et JavaScript, sans dépendance ni fichier son&nbsp;: Pingu, la ville et la police pixel sont dessinés par le code. Pingu et le logo sont la propriété de KPS. Code sous licence MIT.</p>
   </footer>
 </body>
 </html>

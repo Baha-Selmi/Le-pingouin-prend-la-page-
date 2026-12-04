@@ -205,7 +205,7 @@
         Object.assign(pg, { vy: Math.min(pg.vy, -c.flapV), flaps: pg.flaps - 1, buffer: 0, flapT: 0.35, jumpHeld: true, dive: false });
         s.stats.flaps++;
         P.sfx('flap');
-        P.tip('flap', 'Double saut : je bats des ailes ! Un pingouin qui vole… presque.');
+        P.tip('flap', 'Double saut : turbo des bottes à réaction ! Un pingouin qui vole… presque.');
       }
     }
     if (pg.jumpHeld && !I.jump && !I.up) { pg.jumpHeld = false; if (pg.vy < -240) pg.vy *= 0.55; }

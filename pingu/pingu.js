@@ -1,5 +1,5 @@
 /*!
- * Pingu prend la page — v2.0.0
+ * Pingu prend la page — v3.0.0 (2046)
  * Défi KPS (Kernel Panic Systems, ESIEA Paris) · Nuit de l'Info 2026 · Licence MIT
  *
  * Seule ligne à ajouter dans une page :
@@ -15,42 +15,101 @@
   const P = (window.PinguKPS = window.PinguKPS || {});
   const me = document.currentScript;
   P.loaderReady = true;
-  P.version = '2.0.0';
+  P.version = '3.0.0';
   P.userCfg = Object.assign({}, window.PinguKPSConfig || {});
   P.cfg = Object.assign({ launcher: true, launcherTip: true, music: true, credits: '', base: '' }, P.userCfg);
   P.base = P.cfg.base || (me && me.src ? me.src.split(/[?#]/)[0].replace(/[^/]*$/, '') : 'pingu/');
   P.state = P.state || { running: false, starting: false };
 
-  /* ---------- Pingu, d'après le logo KPS ----------
-     Mêmes coordonnées que le logo officiel : un seul dégradé bleu → violet → rouge en diagonale
-     pour les traits, les yeux et le bec ; corps blanc ; ventre en arche ; ailerons ; blason. */
-  const STOPS = '<stop offset="0" stop-color="#3352a0"/><stop offset=".387" stop-color="#6c487d"/><stop offset="1" stop-color="#e73333"/>';
-  const SHIELD = 'M34 52 L6 61.5 C6 90 15 112 32 131 L69 172.5 L106 131 C123 112 132 90 132 61.5 L104 52';
-  const SIDES = 'M32 134 C21 122 19 104 25 86 C30 72 34 62 34 52 C34 22 48 7 69 7 C90 7 104 22 104 52 C104 62 108 72 113 86 C119 104 117 122 106 134';
-  const BOTTOM = 'C99 146 85 152 69 152 C53 152 39 146 32 134';
-  P.paths = { STOPS, SHIELD, SIDES, BOTTOM };
-  let uid = 0;
+  /* ---------- Pingu en pixel art (2046), d'après le logo KPS ----------
+     Grille de 17 × 22 pixels, affichée à 2 px par pixel (34 × 44). Le trait reprend le dégradé
+     diagonal du logo (bleu → violet → rouge) en 5 teintes ; ventre en arche, ailerons, yeux « ∩ ∩ », bec en losange.
+     Légende : # trait · W blanc · s reflet néon · < > ailerons · f g bottes à réaction. */
+  const SPRITE = [
+    '......#####......',
+    '....##WWWWW##....',
+    '...#WWWWWWWWW#...',
+    '..#WWWWWWWWWWW#..',
+    '..#WWWWWWWWWWW#..',
+    '..#WWWWWWWWWWs#..',
+    '..#WWWWWWWWWWs#..',
+    '..#WWWWWWWWWWs#..',
+    '.#WWWWWWWWWWWWs#.',
+    '.#WWWWWWWWWWWWs#.',
+    '.#WW<WWWWWWW>Ws#.',
+    '#WWW<WWWWWWW>WWs#',
+    '#WWW<WWWWWWW>WWs#',
+    '#WWW<WW###WW>WWs#',
+    '#WWW<W#WWW#W>WWs#',
+    '#WW<W#WWWWW#W>Ws#',
+    '#WW<W#WWWWW#W>Ws#',
+    '.#W<W#WWWWW#W>s#.',
+    '.#<WW#WWWWW#WW>#.',
+    '..##W#WWWWW#W##..',
+    '....#########....',
+    '....fff...ggg....',
+  ];
+  const DOTS = (s) => s.split(' ').map((p) => p.split(',').map(Number)); // « x,y x,y … »
+  const PARTS = {
+    'pg-eyes pg-eyes-happy': DOTS('5,4 6,4 7,4 5,5 7,5 9,4 10,4 11,4 9,5 11,5'),
+    'pg-eyes pg-eyes-x': DOTS('5,3 7,3 6,4 5,5 7,5 9,3 11,3 10,4 9,5 11,5'),
+    'pg-eyes pg-eyes-o': DOTS('6,3 5,4 7,4 6,5 10,3 9,4 11,4 10,5'),
+  };
+  const BEAK = { '#7a4a8c': DOTS('7,7 8,7 9,7 6,8 7,8 8,8 9,8 10,8'), '#e73333': DOTS('7,9 8,9 9,9 8,10') };
+  const JET = { '#7af7ff': DOTS('4,22 5,22 6,22 10,22 11,22 12,22 5,23 11,23'), '#ff4fd8': DOTS('5,24 11,24') };
+  const COLORS = { W: '#fff', s: '#c9d6ff', f: '#ffc24f', g: '#ffc24f' }; // pattes : bottes à réaction dorées
+  // Couleur du trait au pixel (x, y) : le dégradé du logo (de (63.9, 44.8) à (114.7, 80.4)), arrondi en 5 teintes.
+  const STOPS = [[0, [0x33, 0x52, 0xa0]], [0.387, [0x6c, 0x48, 0x7d]], [1, [0xe7, 0x33, 0x33]]];
+  function ink(x, y) {
+    const X = 12 + (x + 0.5) * 114 / 17, Y = 9 + (y + 0.5) * 148 / 22;
+    const t = Math.round(Math.min(1, Math.max(0, ((X - 63.9) * 50.8 + (Y - 44.8) * 35.6) / 3848)) * 4) / 4;
+    const [a, b] = t <= STOPS[1][0] ? [STOPS[0], STOPS[1]] : [STOPS[1], STOPS[2]], k = (t - a[0]) / (b[0] - a[0]);
+    return '#' + a[1].map((v, i) => Math.round(v + (b[1][i] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  // Pixels { couleur: [[x, y]…] } → un <path> par couleur, les pixels voisins d'une ligne fusionnés.
+  function paths(byColor, cls) {
+    let out = '';
+    for (const [fill, pts] of Object.entries(byColor)) {
+      const set = new Set(pts.map(([x, y]) => x + ',' + y));
+      let d = '';
+      for (const [x, y] of pts) {
+        if (set.has((x - 1) + ',' + y)) continue; // pas le début d'une suite
+        let w = 1;
+        while (set.has((x + w) + ',' + y)) w++;
+        d += 'M' + x + ' ' + y + 'h' + w + 'v1h-' + w + 'z';
+      }
+      out += '<path fill="' + fill + '" d="' + d + '"/>';
+    }
+    return cls ? '<g class="' + cls + '">' + out + '</g>' : out;
+  }
+  function layer(test, color) {
+    const by = {};
+    SPRITE.forEach((row, y) => [...row].forEach((ch, x) => {
+      const c = test(ch);
+      if (c) (by[c === true ? color(ch, x, y) : c] = by[c === true ? color(ch, x, y) : c] || []).push([x, y]);
+    }));
+    return by;
+  }
+  // Petit dessin en pixels : lignes de caractères + palette { caractère: couleur }.
+  P.pixelArt = function (rows, colors, attrs) {
+    const by = {};
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { const c = colors[ch]; if (c) (by[c] = by[c] || []).push([x, y]); }));
+    return '<svg viewBox="0 0 ' + rows[0].length + ' ' + rows.length + '" shape-rendering="crispEdges" aria-hidden="true" focusable="false"' + (attrs || '') + '>' + paths(by) + '</svg>';
+  };
+  const inked = (pts) => pts.reduce((by, [x, y]) => { (by[ink(x, y)] = by[ink(x, y)] || []).push([x, y]); return by; }, {});
+  const BODY = '<g class="pg-body">' + paths(layer((ch) => (ch === '#' || ch === 's' ? true : '<>W'.includes(ch) ? COLORS.W : ''), (ch, x, y) => (ch === '#' ? ink(x, y) : COLORS.s))) + '</g>';
+  const inkAt = (ch, x, y) => ink(x, y);
+  const FLIPPERS = paths(layer((ch) => (ch === '<' ? true : ''), inkAt), 'pg-fl l') + paths(layer((ch) => (ch === '>' ? true : ''), inkAt), 'pg-fl r');
+  const FEET = paths(layer((ch) => (ch === 'f' ? COLORS.f : ''), null), 'pg-foot l') + paths(layer((ch) => (ch === 'g' ? COLORS.g : ''), null), 'pg-foot r');
+  const EYES = Object.entries(PARTS).map(([cls, pts]) => paths(inked(pts), cls));
+  const SVG = '<svg viewBox="0 0 17 22" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+    '<g class="pg-jet">' + paths(JET) + '</g>' + BODY + FLIPPERS +
+    '<g class="pg-face">' + EYES.join('') + paths(BEAK, 'pg-beak') + '</g>' + FEET + '</svg>';
+  // Version autonome (sans CSS) pour le favicon et les images : yeux « ∩ ∩ » seulement.
+  P.iconSVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.5 -1 22 24" shape-rendering="crispEdges">' + BODY + FLIPPERS + EYES[0] + paths(BEAK) + FEET + '</svg>';
 
   P.pinguHTML = function (extra) {
-    const id = 'pgk' + (++uid) + Math.random().toString(36).slice(2, 6); // un dégradé par dessin
-    const g = 'url(#' + id + ')';
-    return '<div class="pg-pingu ' + (extra || '') + '"><span class="pg-flip"><span class="pg-bob">' +
-      '<svg viewBox="12 9 114 148" aria-hidden="true" focusable="false" stroke="' + g + '">' +
-      '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="63.9" y1="44.8" x2="114.7" y2="80.4">' + STOPS + '</linearGradient></defs>' +
-      '<g class="pg-shield"><path class="pg-shield-fill" d="' + SHIELD + ' Z"/><path class="pg-line pg-shield-line" d="' + SHIELD + '"/></g>' +
-      '<path class="pg-body" d="' + SIDES + ' ' + BOTTOM + ' Z"/>' +
-      '<g class="pg-fl l"><path class="pg-line" d="M42 81 C43 100 40 118 32 132"/></g>' +
-      '<g class="pg-fl r"><path class="pg-line" d="M96 81 C95 100 98 118 106 132"/></g>' +
-      '<path class="pg-line" d="' + SIDES + '"/>' +
-      '<path class="pg-line pg-bottom" d="M106 134 ' + BOTTOM + '"/>' +
-      '<path class="pg-line" d="M47.5 148.5 C47.5 127 52 99 69 99 C86 99 90.5 127 90.5 148.5"/>' +
-      '<g class="pg-face">' +
-      '<g class="pg-eyes pg-eyes-happy"><path d="M48.5 46.5 Q54.5 40 60.5 46.5"/><path d="M77.5 46.5 Q83.5 40 89.5 46.5"/></g>' +
-      '<g class="pg-eyes pg-eyes-x"><path d="M50.5 40.5 L58.5 48.5 M58.5 40.5 L50.5 48.5"/><path d="M79.5 40.5 L87.5 48.5 M87.5 40.5 L79.5 48.5"/></g>' +
-      '<g class="pg-eyes pg-eyes-o" fill="' + g + '"><circle cx="54.5" cy="44.5" r="4.2"/><circle cx="83.5" cy="44.5" r="4.2"/></g>' +
-      '<path class="pg-beak" fill="' + g + '" d="M54.5 67 L69 58.5 L83.5 67 Z M57 70 L81 70 L69 80 Z"/></g>' +
-      '<ellipse class="pg-foot l" cx="55" cy="152" rx="10" ry="4.5"/><ellipse class="pg-foot r" cx="83" cy="152" rx="10" ry="4.5"/>' +
-      '</svg></span></span></div>';
+    return '<div class="pg-pingu ' + (extra || '') + '"><span class="pg-flip"><span class="pg-bob">' + SVG + '</span></span></div>';
   };
   P.makePinguEl = function (extra) {
     const t = document.createElement('div');

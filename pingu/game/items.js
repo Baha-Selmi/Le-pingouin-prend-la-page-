@@ -65,25 +65,34 @@
     setTimeout(() => f.el.remove(), 450);
     P.sfx('collect');
     P.addScore(100, f.x + f.w / 2, f.y);
-    P.burst(f.x + f.w / 2, f.y + f.h / 2, ['#ffd166', '#ffffff', '#3352a0'], 10);
+    P.burst(f.x + f.w / 2, f.y + f.h / 2, ['#6ff0ff', '#ffffff', '#ff4fd8'], 10);
     s.splits.push(s.time);
     const got = s.letters.filter((x) => x.taken).length, n = s.letters.length;
     if (got === n) {
       if (P.cfg.boss && !s.demo) {
         s.bossT = 1.4;
-        if (P.disk) P.disk.out.textContent = 'Le Bug de l’an 2000 bloque la sauvegarde !';
+        if (P.disk) P.disk.out.textContent = 'Le virus GLITCH bloque la sauvegarde !';
         P.say('<b>' + P.esc(P.cfg.letters) + '</b> ! Toutes les lettres sont là ! Mais… quelque chose bouge au fond de la page ⬇', 3.5);
       } else {
-        P.say('<b>' + P.esc(P.cfg.letters) + '</b> ! Direction la <b>sauvegarde 💾</b> tout en bas ⬇', 4.5);
-        if (P.disk) { P.disk.el.classList.add('ready'); P.disk.out.textContent = 'Prêt ! Viens ici, Pingu 💾'; }
+        P.say('<b>' + P.esc(P.cfg.letters) + '</b> ! Direction la <b>borne Nuage ☁</b> tout en bas ⬇', 4.5);
+        if (P.disk) { P.disk.el.classList.add('ready'); P.disk.out.textContent = 'Prêt ! Viens ici, Pingu ☁'; }
       }
     } else P.say('Lettre <b>' + P.esc(f.txt) + '</b> trouvée ! ' + P.lettersString() + '', 2.4);
     P.updateHUD();
   }
 
   /* ---------- Poissons : des points, et un cœur si Pingu est blessé ---------- */
+  const FISH = P.pixelArt([
+    '...####...#.',
+    '.##cccc#.#t#',
+    '#cKccccc#tt#',
+    '#cccccccctt#',
+    '#bbbbbbb#tt#',
+    '.##bbbb#.#t#',
+    '...####...#.',
+  ], { '#': '#17134a', c: '#6ff0ff', b: '#c4fbff', K: '#0d0a2e', t: '#ff4fd8' });
   P.addFish = function (o) {
-    const el = P.$('div', 'pg-fish', '<span>🐟</span>');
+    const el = P.$('div', 'pg-fish', '<span>' + FISH + '</span>');
     P.root.appendChild(el);
     const f = Object.assign({ el, w: 24, h: 22, x: 0, y: 0, taken: false }, o);
     P.placeAnchored(f, 10);

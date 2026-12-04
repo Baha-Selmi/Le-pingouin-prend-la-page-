@@ -24,14 +24,14 @@
   function introHTML(demoDone) {
     const b = parseFloat(store('pingu-kps-best'));
     return '<div class="pg-dlg-head">' + P.pinguHTML('is-idle pg-logo') +
-      '<div><div class="pg-dlg-kicker">KPS · 31/12/1999 · 23:59:59</div><h2>Le pingouin prend la page&nbsp;!</h2></div></div>' +
+      '<div><div class="pg-dlg-kicker">KPS · PINGU-OS v20.46 · an 2046</div><h2>Le pingouin prend la page&nbsp;!</h2></div></div>' +
       '<div class="pg-dlg-body">' +
-      '<p>Minuit sonne et… <b>le Bug de l’an 2000</b> 🐛 croque cette page&nbsp;! Les lettres <b>P·I·N·G·U</b> se sont envolées et des <b>mots</b> se sont échappés de leurs phrases.</p>' +
-      '<p><b>Pingu</b>, la mascotte de KPS, saute hors de son blason pour réparer tout ça. Ici, <b>la page entière est le niveau</b>&nbsp;: les textes sont des plateformes, les boutons des trampolines, les listes des échelles…</p>' +
-      '<ol class="pg-goals"><li>🔤 Trouve les 5 lettres <b>P I N G U</b></li><li>🐛 Saute 3 fois sur le <b>Bug de l’an 2000</b></li><li>💾 <b>Sauvegarde la page</b> sur disquette, tout en bas</li></ol>' +
+      '<p><b>2046.</b> Les pages du Web flottent dans le Nuage, au-dessus de la ville néon. Cette nuit, <b>GLITCH</b> 👾, un virus pixelisé, s’est glissé dans celle-ci&nbsp;: les lettres <b>P·I·N·G·U</b> se sont dispersées et des <b>mots</b> se sont échappés de leurs phrases.</p>' +
+      '<p><b>Pingu</b>, la mascotte de KPS, chausse ses bottes à réaction pour tout réparer. Ici, <b>la page entière est le niveau</b>&nbsp;: les textes sont des plateformes, les boutons des trampolines, les listes des échelles…</p>' +
+      '<ol class="pg-goals"><li>🔤 Trouve les 5 lettres <b>P I N G U</b></li><li>👾 Saute 3 fois sur <b>GLITCH</b>, le virus</li><li>☁ <b>Sauvegarde la page</b> dans le Nuage, tout en bas</li></ol>' +
       '<p class="pg-dlg-note">Pas de game over&nbsp;: si Pingu a la tête qui tourne, il repart du dernier drapeau. ' +
       (demoDone ? '' : '<b>Première fois&nbsp;? Fais la démo, elle prend 2 minutes.</b>') + '</p>' +
-      '<div class="pg-dlg-keys"><span><kbd>←</kbd> <kbd>→</kbd></span><span>marcher</span><span><kbd>Espace</kbd> ×2</span><span>sauter, puis voler</span>' +
+      '<div class="pg-dlg-keys"><span><kbd>←</kbd> <kbd>→</kbd></span><span>marcher</span><span><kbd>Espace</kbd> ×2</span><span>sauter, puis turbo des bottes à réaction</span>' +
       '<span><kbd>↑</kbd> <kbd>↓</kbd></span><span>grimper · glisser / plonger</span><span><kbd>P</kbd> <kbd>V</kbd> <kbd>Échap</kbd></span><span>pause · vision DOM · quitter</span></div>' +
       (b > 0 ? '<p class="pg-dlg-note">🏆 Record sur ce navigateur&nbsp;: <b>' + P.fmt(b) + '</b></p>' : '') + '</div>';
   }
@@ -40,8 +40,8 @@
     const s = P.state, st = s.stats, who = P.cfg.player ? ', ' + P.esc(P.cfg.player) : '';
     const credits = P.cfg.credits ? '<p class="pg-dlg-note">Une création de <b>' + P.esc([].concat(P.cfg.credits).join(', ')) + '</b>.</p>' : '';
     return '<div class="pg-dlg-head">' + P.pinguHTML('is-dance pg-logo') +
-      '<div><div class="pg-dlg-kicker">C:\\&gt; SAVE PAGE.HTM … OK</div><h2>Page sauvegardée 💾</h2></div></div>' +
-      '<div class="pg-dlg-body"><p>Bravo' + who + '&nbsp;! Le Bug de l’an 2000 est battu, chaque mot a retrouvé sa phrase et la page est sauvée. Pingu retourne dans son blason.</p>' +
+      '<div><div class="pg-dlg-kicker">PINGU-OS › synchro page.html … OK</div><h2>Page sauvegardée ☁</h2></div></div>' +
+      '<div class="pg-dlg-body"><p>Bravo' + who + '&nbsp;! GLITCH est effacé, chaque mot a retrouvé sa phrase et la page est à l’abri dans le Nuage. Pingu peut ranger ses bottes à réaction.</p>' +
       '<p class="pg-word">' + Array.from(P.cfg.letters).map((c) => '<b>' + P.esc(c) + '</b>').join('') + '</p>' +
       '<dl class="pg-stats">' +
       '<dt>Temps</dt><dd>' + P.fmt(s.time) + (record ? ' 🏆 nouveau record&nbsp;!' : ' (record&nbsp;: ' + P.fmt(best) + ')') + '</dd>' +
@@ -53,7 +53,7 @@
       '<p class="pg-dlg-note">Pingu est la mascotte de KPS — Kernel Panic Systems.</p></div>';
   }
 
-  // Écran de démarrage façon MS-DOS + la page tremble : le bug de l'an 2000 frappe.
+  // Écran de démarrage PINGU-OS + la page tremble : le virus GLITCH attaque.
   function bootIntro() {
     return new Promise((res) => {
       const de = document.documentElement;
@@ -61,12 +61,14 @@
       P.sfx('panic');
       const ov = P.$('div', 'pg-boot');
       P.root.appendChild(ov);
+      const tags = P.view.root().getElementsByTagName('*').length;
       const lines = [
-        'C:\\&gt; <b>PINGU.EXE</b>',
-        'Horloge : 31/12/1999 23:59:59 … 01/01/<span class="hl">1900</span> 00:00:00 ?!',
-        '<span class="hl">*** BUG DE L’AN 2000 DÉTECTÉ ***</span>',
+        '<b>PINGU-OS v20.46</b> · KPS Kernel Panic Systems',
+        'Connexion au Nuage ......... <span class="ok">OK</span>',
+        'Lecture de la page ......... ' + tags + ' balises',
+        '<span class="hl">ALERTE : VIRUS GLITCH DÉTECTÉ</span>',
         'Lettres perdues : P I N G U · mots échappés : ' + P.cfg.enemies,
-        'Appel de Pingu, mascotte de KPS… 🐧 OK',
+        'Bottes à réaction de Pingu .. <span class="ok">100 %</span>',
       ];
       requestAnimationFrame(() => ov.classList.add('show'));
       let i = 0;
@@ -225,21 +227,21 @@
     s.enemies.forEach((e) => P.defeatEnemy(e, true)); // tous les mots rentrent à la maison
     if (pg.slide) P.setSlide(pg, false);
     pg.vx = 0;
-    pg.el.classList.add('is-dance', 'pg-logo'); // Pingu retourne dans son blason, comme sur le logo
+    pg.el.classList.add('is-dance', 'pg-logo'); // Pingu danse, face au joueur
     const de = document.documentElement;
     de.classList.add('pingu-saved');
     setTimeout(() => de.classList.remove('pingu-saved'), 1300);
-    P.say('Page sauvegardée ! Merci 🐧💙', 3);
+    P.say('Page sauvegardée dans le Nuage ! Merci 🐧💙', 3);
     P.tabUpdate();
     let k = 0;
     const conf = setInterval(() => {
       if (P.state !== s || !s.running || ++k > 8) { clearInterval(conf); return; }
-      P.burst(pg.x + pg.w / 2 + P.rand(-120, 120), pg.y - P.rand(0, 120), ['#3352a0', '#6c487d', '#e73333', '#ffd166', '#ffffff'], 14);
+      P.burst(pg.x + pg.w / 2 + P.rand(-120, 120), pg.y - P.rand(0, 120), ['#6ff0ff', '#ff4fd8', '#5dff9a', '#ffd84f', '#ffffff'], 14);
     }, 160);
     const best = parseFloat(store('pingu-kps-best'));
     const record = !(best > 0) || s.time < best;
     if (record) store('pingu-kps-best', String(s.time));
-    const share = 'J’ai sauvé la page du Bug de l’an 2000 avec Pingu (KPS) en ' + P.fmt(s.time) + ' — ' + s.score + ' ⭐ 🐧💾';
+    const share = 'An 2046 : j’ai sauvé la page du virus GLITCH avec Pingu (KPS) en ' + P.fmt(s.time) + ' — ' + s.score + ' ★ 🐧☁';
     setTimeout(async () => {
       if (P.state !== s || !s.running) return;
       const v = await P.dialog(victoryHTML(record, best), [
@@ -384,7 +386,7 @@
     if (s.vision) renderVision(ox, oy);
   }
 
-  // Flèches au bord de l'écran vers les lettres hors champ (et vers le boss / la sauvegarde).
+  // Flèches au bord de l'écran vers les lettres hors champ (et vers le boss / la borne Nuage).
   function renderArrows(ox, oy) {
     const s = P.state, V = P.view, W = innerWidth;
     const top = V.oy + 10, bottom = V.oy + V.vh - 72;
@@ -402,7 +404,7 @@
     const offT = !!t && goal && t.y > V.sy + V.vh;
     ta.style.display = offT ? 'block' : 'none';
     if (offT) {
-      const label = s.boss && !s.boss.dead ? '▼ 🐛 Bug 2000' : '▼ 💾 sauvegarde';
+      const label = s.boss && !s.boss.dead ? '▼ virus GLITCH' : '▼ borne Nuage';
       if (ta.textContent !== label) ta.textContent = label;
       place(ta, P.clamp(t.x + t.w / 2 + ox - 60, 8, W - 170), bottom);
     }
@@ -434,7 +436,7 @@
      Une étape dont la balise n'existe pas sur la page est sautée ; Entrée (ou le bouton) passe une étape. */
   const DEMO = [
     { text: 'Salut, moi c’est Pingu&nbsp;! 🐧 Le <b>texte de la page</b> est mon sol. Marche avec <kbd>←</kbd> <kbd>→</kbd>.', done: (d) => d('walked') > 160 },
-    { text: '<kbd>Espace</kbd> pour sauter… puis <b>encore <kbd>Espace</kbd> en l’air</b> pour battre des ailes&nbsp;!', done: (d) => d('flaps') > 0 || d('jumps') > 1 },
+    { text: '<kbd>Espace</kbd> pour sauter… puis <b>encore <kbd>Espace</kbd> en l’air</b> pour allumer tes bottes à réaction&nbsp;!', done: (d) => d('flaps') > 0 || d('jumps') > 1 },
     { role: 'spring', text: 'Les <code>&lt;button&gt;</code> sont des <b>trampolines</b>&nbsp;! Saute et retombe dessus.', done: (d) => d('springs') > 0 },
     { role: 'ladder', text: 'Les listes <code>&lt;ul&gt;</code> sont des <b>échelles</b>&nbsp;: <kbd>↑</kbd> pour grimper tout en haut.', done: (d, T, pg) => d('climbs') > 0 || pg.y + pg.h <= T.target.y + 4 },
     { role: 'ice', text: 'Les champs <code>&lt;input&gt;</code> sont de la <b>glace</b>&nbsp;: cours dessus, wiii&nbsp;!', done: (d) => d('iceT') > 0.6 },
@@ -443,7 +445,7 @@
     { role: 'enemy', text: 'Oh&nbsp;! Un <b>mot s’est échappé</b> de sa phrase. Saute-lui sur la tête&nbsp;: il retourne à sa place.', done: (d) => d('stomps') > 0 },
     { role: 'fish', text: 'Un <b>poisson 🐟</b>&nbsp;! Attrape-le&nbsp;: il donne des points et un cœur ♥.', done: (d) => d('fish') > 0 },
     { role: 'bridge', text: 'Super-pouvoir&nbsp;: <b>surligne du texte à la souris</b>, il devient un pont de glace 🧊&nbsp;!', done: (d) => d('bridges') > 0 },
-    { role: 'goal', text: 'Tu sais tout&nbsp;! Ta mission&nbsp;: trouve les lettres <b>P I N G U</b> 🔤, saute 3 fois sur le <b>Bug de l’an 2000</b> 🐛, puis <b>sauvegarde la page 💾</b> tout en bas.' },
+    { role: 'goal', text: 'Tu sais tout&nbsp;! Ta mission&nbsp;: trouve les lettres <b>P I N G U</b> 🔤, saute 3 fois sur <b>GLITCH</b> 👾, puis <b>sauvegarde la page dans le Nuage ☁</b> tout en bas.' },
   ];
 
   function demoTarget(role) {
@@ -532,7 +534,7 @@
     if (!st.done((k) => now[k] - T.base[k], T, pg)) return;
     T.okT = 1.2;
     P.sfx('bravo');
-    P.burst(pg.x + pg.w / 2, pg.y, ['#ffd166', '#ffffff', '#00a86b'], 12);
+    P.burst(pg.x + pg.w / 2, pg.y, ['#6ff0ff', '#ffffff', '#5dff9a'], 12);
     P.say('<b>Bravo&nbsp;!</b> ✔', 1.2);
   }
 

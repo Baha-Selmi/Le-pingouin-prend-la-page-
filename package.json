@@ -1,13 +1,14 @@
 {
   "name": "pingouin-prend-la-page",
-  "version": "2.0.0",
-  "description": "Pingu, la mascotte de KPS, transforme n'importe quelle page HTML en jeu de plateforme. Défi KPS — Nuit de l'Info 2026.",
+  "version": "3.0.0",
+  "description": "An 2046 : Pingu, la mascotte de KPS, transforme n'importe quelle page HTML en jeu de plateforme en pixel art. Défi KPS — Nuit de l'Info 2026.",
   "private": true,
   "license": "MIT",
   "scripts": {
     "serve": "node scripts/serve.js",
     "test": "playwright test",
-    "screenshots": "node scripts/screenshots.js"
+    "screenshots": "node scripts/screenshots.js",
+    "art": "node scripts/pixel-font.js && node scripts/art-2046.js"
   },
   "keywords": [
     "nuit-de-l-info",
@@ -16,7 +17,8 @@
     "game",
     "html",
     "dom",
-    "platformer"
+    "platformer",
+    "pixel-art"
   ],
   "devDependencies": {
     "@playwright/test": "^1.65.2"

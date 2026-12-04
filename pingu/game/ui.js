@@ -4,7 +4,7 @@
   const P = window.PinguKPS;
 
   /* ---------- HUD et barre d'aide ---------- */
-  const HELP = '<kbd>←</kbd><kbd>→</kbd> marcher · <kbd>Espace</kbd> sauter (×2 = voler) · <kbd>↑</kbd> grimper / téléporteur · ' +
+  const HELP = '<kbd>←</kbd><kbd>→</kbd> marcher · <kbd>Espace</kbd> sauter (×2 = turbo) · <kbd>↑</kbd> grimper / téléporteur · ' +
     '<kbd>↓</kbd> glisser / plonger · 🖱 surligner = pont · <kbd>V</kbd> vision · <kbd>P</kbd> pause · <kbd>Échap</kbd> quitter';
 
   P.buildUI = function () {
@@ -12,14 +12,14 @@
     document.body.appendChild(root);
     P.root = root;
     const hud = P.$('div', 'pg-hud',
-      '<div class="pg-hud-title"><span>🐧 PINGU</span><output class="pg-time">0:00</output></div>' +
-      '<div class="pg-hud-row"><span class="pg-hearts"></span><span>⭐ <output class="pg-score">0</output></span></div>' +
+      '<div class="pg-hud-title"><span>PINGU-OS</span><output class="pg-time">0:00</output></div>' +
+      '<div class="pg-hud-row"><span class="pg-hearts" aria-label="Cœurs"></span><span>★ <output class="pg-score">0</output></span></div>' +
       '<div class="pg-letters" aria-label="Lettres trouvées"></div>' +
       '<div class="pg-hud-row small"><span>mots remis</span><output class="pg-words">0/0</output></div>' +
       '<output class="pg-status"></output>' +
       '<div><button type="button" data-act="vision" aria-pressed="false">Vision (V)</button>' +
       '<button type="button" data-act="mute" aria-pressed="' + P.muted + '">Son (M)</button>' +
-      '<button type="button" data-act="quit">Quitter</button></div>');
+      '<button type="button" data-act="quit">Quitter (Échap)</button></div>');
     hud.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -69,8 +69,8 @@
     const s = P.state, u = P.ui;
     if (!u) return;
     let txt = '';
-    if (s.demo) txt = '🎓 DÉMO · étape ' + (s.demo.i + 1) + '/' + s.demo.steps.length;
-    else if (s.boss && !s.boss.dead) txt = '🐛 BUG 2000 ' + '♥'.repeat(s.boss.hp);
+    if (s.demo) txt = 'Démo · étape ' + (s.demo.i + 1) + '/' + s.demo.steps.length;
+    else if (s.boss && !s.boss.dead) txt = 'Virus GLITCH ' + '♥'.repeat(s.boss.hp);
     if (u.status.textContent !== txt) u.status.textContent = txt;
   };
 
@@ -146,15 +146,24 @@
     });
   };
 
-  /* ---------- Poste de sauvegarde : un vrai <form>, tout en bas de la page ----------
-     Avec les 5 lettres (et le Bug de l'an 2000 battu), Pingu y sauvegarde la page sur disquette :
+  /* ---------- Borne Nuage : un vrai <form>, tout en bas de la page ----------
+     Avec les 5 lettres (et le virus GLITCH battu), Pingu y sauvegarde la page dans le Nuage :
      la <progress> se remplit, puis le formulaire est soumis pour de bon. */
+  const CLOUD = P.pixelArt([
+    '.....cccc.......',
+    '...cccckkcc.....',
+    '..cccckkkkcccc..',
+    '.cccccckkcccccc.',
+    'mmmmmmmkkmmmmmmm',
+    'mmmmmmmkkmmmmmmm',
+    '.dddddddddddddd.',
+  ], { c: '#c4fbff', m: '#6ff0ff', d: '#34c7e0', k: '#4b3fb3' });
   P.buildDisk = function () {
     const f = P.$('form', 'pg-disk');
     f.noValidate = true;
     f.setAttribute('aria-label', 'Sauvegarde de la page');
-    f.innerHTML = '<div class="pg-disk-bar"><span>💾 SAUVEGARDE.EXE</span><i>×</i></div>' +
-      '<div class="pg-disk-body"><span class="pg-disk-icon">💾</span><div><b>Sauvegarder la page</b>' +
+    f.innerHTML = '<div class="pg-disk-bar"><span>Borne Nuage</span><i>2046</i></div>' +
+      '<div class="pg-disk-body"><span class="pg-disk-icon">' + CLOUD + '</span><div><b>Sauvegarder la page dans le Nuage</b>' +
       '<progress max="100" value="0"></progress><output></output></div></div>';
     f.addEventListener('submit', (e) => { e.preventDefault(); if (P.disk.busy) P.win(); });
     P.root.appendChild(f);
@@ -194,7 +203,7 @@
     if (s.diskCd > 0) return;
     s.diskCd = 2.5;
     const missing = s.letters.filter((f) => !f.taken).length;
-    const why = missing ? 'Il manque ' + missing + ' lettre' + (missing > 1 ? 's' : '') + ' : ' + P.lettersString() : 'Le Bug de l’an 2000 bloque la sauvegarde !';
+    const why = missing ? 'Il manque ' + missing + ' lettre' + (missing > 1 ? 's' : '') + ' : ' + P.lettersString() : 'Le virus GLITCH bloque la sauvegarde !';
     t.out.textContent = why;
     t.el.classList.remove('deny');
     void t.el.offsetWidth;
@@ -212,7 +221,7 @@
       if (P.state !== s || !s.running) { clearInterval(timer); return; }
       v = Math.min(100, v + 4);
       t.bar.value = v;
-      t.out.textContent = v < 100 ? 'Sauvegarde sur disquette… ' + v + ' %' : 'Page sauvegardée ✔';
+      t.out.textContent = v < 100 ? 'Envoi vers le Nuage… ' + v + ' %' : 'Page sauvegardée ✔';
       if (v % 12 === 0) P.sfx('save');
       if (v < 100) return;
       clearInterval(timer);
@@ -222,15 +231,6 @@
   }
 
   /* ---------- Onglet du navigateur : titre et favicon détournés pendant la partie ---------- */
-  function faviconSVG() {
-    const p = P.paths;
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 134 174"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="63.9" y1="44.8" x2="114.7" y2="80.4">' + p.STOPS + '</linearGradient></defs>' +
-      '<g fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path fill="#fff" stroke="none" d="' + p.SHIELD + ' Z"/><path d="' + p.SHIELD + '"/>' +
-      '<path fill="#fff" stroke="none" d="' + p.SIDES + ' ' + p.BOTTOM + ' Z"/><path d="' + p.SIDES + '"/>' +
-      '<path d="M47.5 148.5 C47.5 127 52 99 69 99 C86 99 90.5 127 90.5 148.5"/><path d="M48.5 46.5 Q54.5 40 60.5 46.5 M77.5 46.5 Q83.5 40 89.5 46.5"/>' +
-      '<path fill="url(#g)" stroke="none" d="M54.5 67 L69 58.5 L83.5 67 Z M57 70 L81 70 L69 80 Z"/></g></svg>';
-  }
   P.tabStart = function () {
     const s = P.state;
     if (P.cfg.tabTitle === false || !document.head) return;
@@ -240,7 +240,7 @@
     const link = document.createElement('link');
     link.rel = 'icon';
     link.type = 'image/svg+xml';
-    link.href = 'data:image/svg+xml,' + encodeURIComponent(faviconSVG());
+    link.href = 'data:image/svg+xml,' + encodeURIComponent(P.iconSVG); // Pingu en pixels
     link.setAttribute('data-pingu', 'favicon');
     document.head.appendChild(link);
     s.tab.link = link;
@@ -249,7 +249,7 @@
     const s = P.state;
     if (!s.tab) return;
     const t = s.won ? '✔ Page sauvegardée · Pingu'
-      : (s.boss && !s.boss.dead ? '🐛 Bug 2000 ' + '♥'.repeat(s.boss.hp) : '🐧 ' + s.letters.map((f) => (f.taken ? f.txt : '_')).join('')) + ' · Pingu';
+      : (s.boss && !s.boss.dead ? '👾 GLITCH ' + '♥'.repeat(s.boss.hp) : '🐧 ' + s.letters.map((f) => (f.taken ? f.txt : '_')).join('')) + ' · Pingu';
     if (document.title !== t) document.title = t;
   };
   P.tabStop = function () {
