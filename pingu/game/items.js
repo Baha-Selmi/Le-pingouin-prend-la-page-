@@ -1,4 +1,4 @@
-/* ===== items.js : lettres, poissons, coffres, cases bonus, ascenseurs, ponts de glace ===== */
+/* ===== items.js : lettres, disquettes secrètes, poissons, boucliers, coffres, cases bonus, ascenseurs, ponts de glace ===== */
 (function () {
   'use strict';
   const P = window.PinguKPS;
@@ -71,7 +71,7 @@
     if (got === n) {
       if (P.cfg.boss && !s.demo) {
         s.bossT = 1.4;
-        if (P.disk) P.disk.out.textContent = 'Le virus GLITCH bloque la sauvegarde !';
+        if (P.disk) P.disk.out.textContent = P.bossName() + ' bloque la sauvegarde !';
         P.say('<b>' + P.esc(P.cfg.letters) + '</b> ! Toutes les lettres sont là ! Mais… quelque chose bouge au fond de la page ⬇', 3.5);
       } else {
         P.say('<b>' + P.esc(P.cfg.letters) + '</b> ! Direction la <b>borne Nuage ☁</b> tout en bas ⬇', 4.5);
@@ -80,6 +80,78 @@
     } else P.say('Lettre <b>' + P.esc(f.txt) + '</b> trouvée ! ' + P.lettersString() + '', 2.4);
     P.updateHUD();
   }
+
+  /* ---------- Disquettes rétro : un secret par page (500 points et une étoile) ----------
+     Posée sur un élément marqué data-pingu-secret, sinon sur un bloc à l'écart. Presque invisible de loin. */
+  const FLOPPY = P.pixelArt([
+    'kkkkkkkkkkk.',
+    'kppsssssppkk',
+    'kppsKssssppk',
+    'kppsKssssppk',
+    'kppppppppppk',
+    'kppppppppppk',
+    'kpwwwwwwwwpk',
+    'kpwccccccwpk',
+    'kpwwwwwwwwpk',
+    'kpwccccwwwpk',
+    'kpwwwwwwwwpk',
+    'kkkkkkkkkkkk',
+  ], { k: '#0d0a2e', p: '#ff4fd8', s: '#c9d6ff', K: '#4b3fb3', w: '#eef0ff', c: '#4b3fb3' });
+  const SECRET_TXT = [
+    'Une disquette 3½ pouces : 1,44 Mo. En 2046, ça tient dans un pixel !',
+    'Étiquette : « mon_site_2006.html ». Une vraie pièce de musée !',
+    'Étiquette : « sauvegarde_finale.zip ». Pingu la garde précieusement.',
+  ];
+  P.spawnSecrets = function (minY) {
+    const s = P.state, W = P.world, n = P.cfg.secrets | 0;
+    if (n <= 0 || s.demo) return;
+    const used = new Set(s.letters.map((f) => f.anchor).concat(s.fish.map((f) => f.anchor)));
+    const marked = Array.from(P.view.root().querySelectorAll('[data-pingu-secret]')).map((el) => W.byEl.get(el)).filter(Boolean);
+    const plats = P.shuffle(W.items.filter((it) => P.STANDABLE.has(it.role) && !['disk', 'lift', 'ladder', 'conveyor'].includes(it.role) && it.w >= 50 && it.y > minY && it.y < W.docH - 200 && !used.has(it.el)))
+      .sort((a, b) => (b.x + b.w > W.docW * 0.7) - (a.x + a.w > W.docW * 0.7)); // de préférence tout à droite, loin du chemin
+    for (const it of marked.concat(plats)) {
+      if (s.secrets.length >= n) break;
+      if (s.secrets.some((d) => d.anchor === it.el)) continue;
+      const fx = P.freeSpot(it);
+      if (fx < 0) continue;
+      const el = P.$('div', 'pg-secret', '<span>' + FLOPPY + '</span>');
+      P.root.appendChild(el);
+      const d = { el, anchor: it.el, fx, w: 24, h: 24, x: 0, y: 0, taken: false };
+      P.placeAnchored(d, 8);
+      s.secrets.push(d);
+    }
+    P.updateHUD();
+  };
+  function takeSecret(d) {
+    const s = P.state, L = P.cfg.level;
+    d.taken = true;
+    d.el.classList.add('got');
+    setTimeout(() => d.el.remove(), 450);
+    P.sfx('chest');
+    P.addScore(500, d.x + d.w / 2, d.y);
+    P.burst(d.x + d.w / 2, d.y + d.h / 2, ['#ffd84f', '#ff4fd8', '#ffffff'], 14);
+    P.say('💾 <b>Disquette rétro trouvée !</b> ' + SECRET_TXT[(((L && L.n) || 1) - 1) % SECRET_TXT.length] + ' <b>+500</b>', 3.6);
+    P.updateHUD();
+  }
+
+  /* ---------- Boucliers : le texte surligné <mark> rend Pingu invincible quelques secondes ---------- */
+  P.updateShields = function (pg) {
+    const s = P.state;
+    if (pg.dead || pg.warp > 0 || s.demo) return;
+    for (const it of P.near(pg.y - 8, pg.y + pg.h + 8)) {
+      if (it.role !== 'shield' || s.shieldUsed.has(it.el) || !P.overlap(pg, it, -2)) continue;
+      s.shieldUsed.add(it.el);
+      P.addClass(it.el, 'pingu-used');
+      pg.shield = 6;
+      pg.el.classList.add('is-shield');
+      pg.el.classList.remove('is-shield-end');
+      s.stats.shields++;
+      P.sfx('collect');
+      P.burst(it.x + it.w / 2, it.y + it.h / 2, ['#ffd84f', '#fff27a'], 8);
+      P.say('Bouclier <code>&lt;mark&gt;</code> ! Pingu est invincible pendant 6 secondes ✨', 2.4);
+      return;
+    }
+  };
 
   /* ---------- Poissons : des points, et un cœur si Pingu est blessé ---------- */
   const FISH = P.pixelArt([
@@ -135,6 +207,12 @@
       if (f.taken) continue;
       P.placeAnchored(f, 10);
       if (P.overlap(pg, f, 2)) eatFish(f);
+    }
+    for (const d of P.state.secrets) {
+      if (d.taken) continue;
+      P.placeAnchored(d, 8);
+      d.el.classList.toggle('near', Math.abs(d.x - pg.x) < 260 && Math.abs(d.y - pg.y) < 200);
+      if (P.overlap(pg, d, 2)) takeSecret(d);
     }
   };
 

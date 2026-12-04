@@ -15,7 +15,7 @@
   const P = (window.PinguKPS = window.PinguKPS || {});
   const me = document.currentScript;
   P.loaderReady = true;
-  P.version = '3.0.0';
+  P.version = '4.0.0';
   P.userCfg = Object.assign({}, window.PinguKPSConfig || {});
   P.cfg = Object.assign({ launcher: true, launcherTip: true, music: true, credits: '', base: '' }, P.userCfg);
   P.base = P.cfg.base || (me && me.src ? me.src.split(/[?#]/)[0].replace(/[^/]*$/, '') : 'pingu/');
@@ -172,6 +172,44 @@
   P.start = lazyStart;
   P.stop = P.stop || function () {};
 
+  /* ---------- Fondu en pixels entre deux pages (passage au niveau suivant) ----------
+     cover = true : des pixels recouvrent l'écran en diagonale, puis done() ; cover = false : ils se retirent.
+     Styles en ligne : l'effet marche même avant le chargement de pingu.css. */
+  P.wipe = function (cover, done, label) {
+    const end = () => { if (done) done(); };
+    if (!document.body || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return end();
+    const COLS = 16, ROWS = 10, STEP = 24;
+    const ov = document.createElement('div');
+    ov.className = 'pingu-ui pg-wipe';
+    ov.setAttribute('aria-hidden', 'true');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;overflow:hidden;display:grid;grid-template-columns:repeat(' + COLS + ',1fr);grid-template-rows:repeat(' + ROWS + ',1fr);pointer-events:' + (cover ? 'auto' : 'none');
+    const cells = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const i = document.createElement('i');
+        const neon = (c * 7 + r * 13) % 23 === 0; // quelques pixels néon dans la nuit
+        const bg = neon ? ((c + r) % 2 ? '#ff4fd8' : '#6ff0ff') : ((c + r) % 2 ? '#0d0a2e' : '#17134a');
+        i.style.cssText = 'display:block;margin:-1px;background:' + bg + ';transform:scale(' + (cover ? 0 : 1) + ');transition:transform 150ms steps(3) ' + (c + r) * STEP + 'ms';
+        cells.push(i);
+        ov.appendChild(i);
+      }
+    }
+    if (cover && label) {
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:22px;color:#6ff0ff;font:20px/1.4 "Pingu Pixel",monospace;text-align:center;opacity:0;transition:opacity 120ms steps(2) 380ms';
+      box.innerHTML = '<div style="transform:scale(2);margin:22px">' + P.pinguHTML('is-flap pg-logo') + '</div><div></div>';
+      box.lastChild.textContent = label + '…';
+      ov.appendChild(box);
+      cells.push(box);
+    }
+    document.body.appendChild(ov);
+    // Retour arrière (cache du navigateur) : on ne laisse pas l'écran couvert.
+    window.addEventListener('pageshow', () => ov.remove(), { once: true });
+    void ov.offsetWidth;
+    requestAnimationFrame(() => cells.forEach((i) => { if (i.tagName === 'I') i.style.transform = 'scale(' + (cover ? 1 : 0) + ')'; else i.style.opacity = '1'; }));
+    setTimeout(() => { if (!cover) ov.remove(); end(); }, (COLS + ROWS - 2) * STEP + 220 + (cover && label ? 380 : 0));
+  };
+
   /* ---------- Lanceur : Pingu qui dépasse en bas à droite ---------- */
   let tipEl = null, tipTimer = 0;
   function showTip(html, ms) {
@@ -248,7 +286,11 @@
     hello();
     const q = location.search + location.hash;
     const auto = (me && me.hasAttribute('data-autostart')) || /[?&#]pingu\b/i.test(q);
-    if (auto) setTimeout(() => P.start({ demo: /[?&#]pingu=demo\b/i.test(q) }), 300);
+    // ?pingu=suite : on arrive du niveau précédent. Les navigateurs qui gèrent les transitions de page entre documents
+    // (@view-transition) animent déjà l'arrivée ; pour les autres, les pixels se retirent.
+    const suite = /[?&#]pingu=suite\b/i.test(q);
+    if (suite && !('onpagereveal' in window)) P.wipe(false);
+    if (auto) setTimeout(() => P.start({ demo: /[?&#]pingu=demo\b/i.test(q), suite }), suite ? 150 : 300);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

@@ -6,7 +6,7 @@
   /* ---------- Dégâts, mort, checkpoints ---------- */
   P.hurt = function (pg, srcX) {
     const s = P.state;
-    if (pg.invuln > 0 || pg.dead || pg.warp > 0 || s.won || s.demo) return;
+    if (pg.invuln > 0 || pg.shield > 0 || pg.dead || pg.warp > 0 || s.won || s.demo) return;
     s.hp--;
     s.hits++;
     P.sfx('hurt');
@@ -56,7 +56,7 @@
   };
 
   /* ---------- Classes posées sur les éléments de la page (toujours retirées ensuite) ---------- */
-  const OURS = ['pingu-land', 'pingu-boing', 'pingu-stolen', 'pingu-focus'];
+  const OURS = ['pingu-land', 'pingu-boing', 'pingu-stolen', 'pingu-focus', 'pingu-used', 'pingu-erasing'];
   P.OUR_CLASSES = OURS;
   P.addClass = function (el, cls) {
     if (!el || !el.classList) return;

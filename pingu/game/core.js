@@ -17,7 +17,11 @@
     enemies: 5, fish: 10,
     letters: 'PINGU',      // les lettres à retrouver dans la page
     stealWords: true,      // mots arrachés au texte (désactivé d'office si un framework JS est détecté)
-    boss: true, bossHp: 3, // GLITCH, le virus de 2046 : 3 sauts sur la tête
+    boss: true,            // un boss pirate le titre quand toutes les lettres sont trouvées
+    bossType: 'glitch',    // 'glitch' (3 PV), 'spam' (SPAM-BOT, 4 PV) ou 'null' (NULL, 5 PV)
+    bossHp: 0,             // 0 = selon le boss
+    secrets: 1,            // disquettes rétro cachées dans la page
+    level: null,           // { n, of, name, next, par… } : la page est un niveau d'une campagne
     bridges: true,         // texte surligné = pont de glace
     tabTitle: true,        // titre d'onglet et favicon détournés pendant la partie
     scroller: '',          // sélecteur du conteneur qui défile, si ce n'est pas la fenêtre

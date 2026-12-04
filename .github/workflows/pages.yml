@@ -27,7 +27,7 @@ jobs:
       - name: Site statique (sans les outils de développement)
         run: |
           mkdir _site
-          cp -r index.html assets pingu docs _site/
+          cp -r index.html galerie.html noyau.html assets pingu docs _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

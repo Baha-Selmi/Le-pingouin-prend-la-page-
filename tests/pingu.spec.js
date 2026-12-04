@@ -256,3 +256,136 @@ test('la page du projet : options et bookmarklet', async ({ page }) => {
   const cfg = await page.evaluate(() => ({ hp: window.PinguKPS.state.hp, player: window.PinguKPS.cfg.player }));
   expect(cfg).toEqual({ hp: 5, player: 'Testeur' });
 });
+
+test('les nouvelles balises : bouclier <mark>, disquette secrète, tapis roulant, et la page rendue intacte', async ({ page }) => {
+  await page.goto('/');
+  const before = await snapshot(page);
+  await startQuick(page);
+  const r = await page.evaluate(async () => {
+    const P = window.PinguKPS, s = P.state, wait = (ms) => new Promise((res) => setTimeout(res, ms));
+    const put = (x, y) => Object.assign(P.player, { x, y, vx: 0, vy: 0 });
+    const roles = new Set(P.world.items.map((i) => i.role));
+    // <mark> : bouclier
+    const mark = P.world.items.find((i) => i.role === 'shield');
+    put(mark.x, mark.y - 10);
+    await wait(200);
+    const shield = P.player.shield > 0;
+    const hp = s.hp;
+    P.player.invuln = 0;
+    P.hurt(P.player, P.player.x + 30);
+    const protectedHp = s.hp === hp;
+    // disquette secrète
+    const d = s.secrets[0], score = s.score;
+    for (let k = 0; k < 8 && !d.taken; k++) { put(d.x, d.y - 10); await wait(120); }
+    const secret = d.taken && s.score >= score + 500 && P.missions()[2].ok;
+    // tapis roulant : le bandeau défilant emporte Pingu vers la gauche
+    const t = P.world.items.find((i) => i.role === 'conveyor');
+    put(t.x + t.w / 2, t.y - P.cfg.h - 1);
+    await wait(300);
+    const x0 = P.player.x;
+    await wait(500);
+    const carried = P.player.ground && P.player.ground.role === 'conveyor' && P.player.x < x0 - 20;
+    return { roles: ['shield', 'cloud', 'laser', 'conveyor'].every((x) => roles.has(x)), shield, protectedHp, secret, carried };
+  });
+  expect(r).toEqual({ roles: true, shield: true, protectedHp: true, secret: true, carried: true });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.PinguKPS.state.running);
+  expect(await snapshot(page)).toEqual(before);
+});
+
+test('la campagne : la borne Nuage téléporte au niveau 2 avec le score, les cœurs et le chrono', async ({ page }) => {
+  await page.goto('/');
+  await startQuick(page);
+  const r = await playToVictory(page);
+  expect(r.won).toBe(true);
+  const carried = await page.evaluate(() => ({ score: window.PinguKPS.state.score, time: window.PinguKPS.state.time }));
+  const dialog = page.locator('dialog.pg-dialog');
+  await expect(dialog).toContainText('Niveau 1/3 terminé', { timeout: 10_000 });
+  await expect(dialog.locator('.pg-stars i')).toHaveCount(3);
+  await dialog.getByRole('button', { name: 'Niveau suivant ▶' }).click();
+  await page.waitForURL(/galerie\.html\?pingu=suite/, { timeout: 15_000 });
+  await page.waitForFunction(() => window.PinguKPS.state && window.PinguKPS.state.running && window.PinguKPS.state.suite, null, { timeout: 15_000 });
+  const card = page.locator('dialog.pg-dialog');
+  await expect(card).toContainText('Niveau 2/3');
+  await expect(card).toContainText('Tu arrives avec');
+  await expect(card).toContainText('K P S');
+  await card.getByRole('button', { name: 'C’est parti !' }).click();
+  const s = await page.evaluate(() => {
+    const P = window.PinguKPS;
+    return { score: P.state.score, time: P.state.time, hud: P.ui.hud.querySelector('.pg-hud-title span').textContent, boss: P.bossName(), letters: P.cfg.letters };
+  });
+  expect(s.score).toBe(carried.score);
+  expect(s.time).toBeGreaterThanOrEqual(carried.time);
+  expect(s).toMatchObject({ hud: 'NIVEAU 2/3', boss: 'SPAM-BOT', letters: 'KPS' });
+});
+
+test('SPAM-BOT lâche des pop-ups qui deviennent des plateformes', async ({ page }) => {
+  await page.goto('/galerie.html');
+  await startQuick(page);
+  const r = await page.evaluate(async () => {
+    const P = window.PinguKPS, s = P.state, wait = (ms) => new Promise((res) => setTimeout(res, ms));
+    s.letters.forEach((f) => { f.inChest = false; });
+    for (const f of s.letters) for (let k = 0; k < 10 && !f.taken; k++) { Object.assign(P.player, { x: f.x, y: f.y, vx: 0, vy: 0 }); await wait(120); }
+    for (let k = 0; k < 60 && !s.boss; k++) await wait(100);
+    P.player.invuln = 999;
+    let landed = false, charged = false;
+    for (let k = 0; k < 120 && !landed; k++) {
+      Object.assign(P.player, { x: P.disk.x - 240, y: P.disk.y - 50, vx: 0, vy: 0 });
+      charged = charged || s.boss.el.classList.contains('is-charge');
+      landed = s.popups.some((p) => p.landed && P.world.items.includes(p));
+      await wait(100);
+    }
+    return { name: s.boss.kind.name, hp: s.boss.hp, charged, landed };
+  });
+  expect(r).toEqual({ name: 'SPAM-BOT', hp: 4, charged: true, landed: true });
+});
+
+test('NULL efface des blocs de la page, qui reviennent, et tout est restauré en quittant', async ({ page }) => {
+  await page.goto('/noyau.html');
+  const before = await snapshot(page);
+  await startQuick(page);
+  const r = await page.evaluate(async () => {
+    const P = window.PinguKPS, s = P.state, wait = (ms) => new Promise((res) => setTimeout(res, ms));
+    s.letters.forEach((f) => { f.inChest = false; });
+    for (const f of s.letters) for (let k = 0; k < 10 && !f.taken; k++) { Object.assign(P.player, { x: f.x, y: f.y, vx: 0, vy: 0 }); await wait(120); }
+    for (let k = 0; k < 60 && !s.boss; k++) await wait(100);
+    P.player.invuln = 999;
+    const spot = P.world.items.find((i) => i.el.closest && i.el.closest('#console') && i.role === 'platform') || P.world.byEl.get(document.querySelector('#merci p'));
+    let erased = false, back = false;
+    for (let k = 0; k < 160 && !(erased && back); k++) {
+      Object.assign(P.player, { x: spot.x + 40, y: spot.y - P.cfg.h - 1, vx: 0, vy: 0, invuln: 999 });
+      if (s.erased.size > 0) erased = true;
+      if (erased && s.erased.size === 0) back = true;
+      await wait(100);
+    }
+    return { name: s.boss.kind.name, hp: s.boss.hp, erased, back };
+  });
+  expect(r).toEqual({ name: 'NULL', hp: 5, erased: true, back: true });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.PinguKPS.state.running);
+  expect(await snapshot(page)).toEqual(before);
+});
+
+test('le boss n’est vulnérable qu’après son plongeon', async ({ page }) => {
+  await page.goto('/');
+  await startQuick(page);
+  const r = await page.evaluate(async () => {
+    const P = window.PinguKPS, s = P.state, wait = (ms) => new Promise((res) => setTimeout(res, ms));
+    s.letters.forEach((f) => { f.inChest = false; });
+    for (const f of s.letters) for (let k = 0; k < 10 && !f.taken; k++) { Object.assign(P.player, { x: f.x, y: f.y, vx: 0, vy: 0 }); await wait(120); }
+    for (let k = 0; k < 60 && !s.boss; k++) await wait(100);
+    const b = s.boss;
+    await wait(1600); // fin de l'entrée en scène
+    const stomp = async () => { // Pingu tombe sur la tête du boss
+      Object.assign(P.player, { x: b.x + b.w / 2 - 17, y: b.y - P.cfg.h - 4, vx: 0, vy: 300, invuln: 999 });
+      await wait(80);
+    };
+    b.mode = 'float'; b.throwT = 99;
+    await stomp();
+    const guarded = b.hp === b.max;
+    b.mode = 'tired'; b.modeT = 5; b.hitT = 0; b.swoopX = b.x; b.swoopY = b.y;
+    await stomp();
+    return { guarded, hit: b.hp === b.max - 1 };
+  });
+  expect(r).toEqual({ guarded: true, hit: true });
+});

@@ -15,6 +15,13 @@
     });
   }
 
+  // Livre d'or (niveau 2) et console (niveau 3) : rien n'est envoyé, la page répond toute seule.
+  document.querySelectorAll('form.mini').forEach((m) => {
+    const e = m.elements;
+    if (e.r && e.rOut) e.r.addEventListener('input', () => { e.rOut.value = e.r.value; });
+    m.addEventListener('submit', (ev) => { ev.preventDefault(); if (e.msg) e.msg.value = m.dataset.thanks || 'Merci !'; });
+  });
+
   // Le bookmarklet pointe vers le chargeur de ce site : il marche dès que le projet est en ligne.
   const a = document.getElementById('bookmarklet');
   if (a) {

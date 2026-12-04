@@ -65,7 +65,45 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     });
     await sleep(900);
     await page.screenshot({ path: out('boss.png') });
-    console.log('✓ docs/page.png, docs/demo.png, docs/jeu.png, docs/boss.png');
+
+    // 5 et 6. Les niveaux 2 et 3 : même design, autre décor
+    await page.goto(URL + 'galerie.html');
+    await sleep(500);
+    await page.screenshot({ path: out('galerie.png') });
+    await page.goto(URL + 'noyau.html');
+    await sleep(500);
+    await page.screenshot({ path: out('noyau.png') });
+
+    // 7. SPAM-BOT et ses pop-ups (niveau 2)
+    await page.goto(URL + 'galerie.html');
+    await page.evaluate(() => window.PinguKPS.start({ quick: true, config: { music: false } }));
+    await page.waitForFunction(() => window.PinguKPS.state && window.PinguKPS.state.running);
+    await page.evaluate(async () => {
+      const P = window.PinguKPS, s = P.state, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      s.letters.forEach((f) => { f.inChest = false; });
+      for (const f of s.letters) for (let k = 0; k < 10 && !f.taken; k++) { Object.assign(P.player, { x: f.x, y: f.y, vx: 0, vy: 0 }); await wait(120); }
+      for (let k = 0; k < 50 && !s.boss; k++) await wait(100);
+      for (let k = 0; k < 90 && !s.popups.some((p) => p.landed); k++) { Object.assign(P.player, { x: P.disk.x - 280, y: P.disk.y - 50, vx: 0, vy: 0, invuln: 99 }); await wait(100); }
+    });
+    await sleep(300);
+    await page.screenshot({ path: out('spam.png') });
+
+    // 8. L'écran de fin de campagne (niveau 3 gagné)
+    await page.goto(URL + 'noyau.html');
+    await page.evaluate(() => window.PinguKPS.start({ quick: true, config: { music: false } }));
+    await page.waitForFunction(() => window.PinguKPS.state && window.PinguKPS.state.running);
+    await page.evaluate(async () => {
+      const P = window.PinguKPS, s = P.state, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      s.letters.forEach((f) => { f.inChest = false; });
+      for (const f of s.letters) for (let k = 0; k < 10 && !f.taken; k++) { Object.assign(P.player, { x: f.x, y: f.y, vx: 0, vy: 0 }); await wait(120); }
+      for (let k = 0; k < 50 && !s.boss; k++) await wait(100);
+      for (let k = 0; k < 40 && s.boss && !s.boss.dead; k++) { P.hitBoss(1); await wait(400); }
+      for (let k = 0; k < 60 && !s.won; k++) { Object.assign(P.player, { x: P.disk.x + 40, y: P.disk.y - P.cfg.h - 2, vx: 0, vy: 0 }); await wait(150); }
+    });
+    await page.waitForSelector('.pg-finale', { timeout: 10000 });
+    await sleep(2600);
+    await page.screenshot({ path: out('finale.png') });
+    console.log('✓ docs/page.png, demo.png, jeu.png, boss.png, galerie.png, noyau.png, spam.png, finale.png');
   } finally {
     await browser.close();
     server.kill();

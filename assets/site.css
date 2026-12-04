@@ -155,3 +155,100 @@ summary { cursor: pointer; font-weight: 700; color: var(--gold); }
   .ticker span { animation: none; padding-left: 0; }
   .hero-pingu { animation: none; }
 }
+
+/* ==========================================================================
+   Campagne : 3 pages = 3 niveaux. Même système (cadres crantés, police pixel, palette),
+   mais chaque niveau a son décor : la ville au crépuscule, la galerie dans les nuages, le Noyau à l'aube.
+   ========================================================================== */
+
+/* ---------- Transitions entre les pages (navigateurs récents) ----------
+   La barre du haut reste en place ; l'ancienne page s'éteint en pixels, la nouvelle s'ouvre en iris. */
+@view-transition { navigation: auto; }
+.topbar { view-transition-name: topbar; }
+::view-transition-old(root) { animation: vt-out .35s steps(5) both; }
+::view-transition-new(root) { animation: vt-in .75s steps(12) both; }
+@keyframes vt-out { to { opacity: 0; filter: brightness(.4) saturate(1.6); } }
+@keyframes vt-in { from { clip-path: circle(0% at 50% 55%); } to { clip-path: circle(80% at 50% 55%); } }
+
+/* ---------- Les niveaux dans la barre du haut ---------- */
+.topbar .levels { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.topbar .levels a { color: var(--gold); }
+.topbar .levels a[aria-current="page"] { color: var(--deep); background: var(--gold); }
+.topbar .levels b { color: inherit; }
+
+/* ---------- Niveau 1 : les trois niveaux de la campagne ---------- */
+.campagne { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 6px 4px 18px; }
+.lvl-card { --e: var(--lav); display: flex; flex-direction: column; color: var(--ink) !important; text-decoration: none; background: var(--deep);
+  box-shadow: 0 -4px 0 var(--e), 0 4px 0 var(--e), -4px 0 0 var(--e), 4px 0 0 var(--e), 8px 10px 0 rgba(8, 5, 30, .45); }
+.lvl-card:hover, .lvl-card:focus-visible { --e: var(--cyan); outline: none; translate: 0 -3px; }
+.lvl-card .shot { display: block; height: 96px; background: var(--violet) center bottom / cover no-repeat; }
+.lvl-card .shot.n1 { background-image: url("ville-2046.svg"); }
+.lvl-card .shot.n2 { background-image: url("nuage-2046.svg"); }
+.lvl-card .shot.n3 { background-image: url("noyau-2046.svg"); }
+.lvl-card strong { display: block; padding: 10px 12px 2px; font: 20px/1.2 var(--pixel); }
+.lvl-card span:last-child { display: block; padding: 2px 12px 12px; font-size: 14px; color: var(--lav); }
+
+/* ---------- Citations : en jeu, des nuages rebondissants ---------- */
+blockquote { --e: #fff; margin: 18px 4px; padding: 12px 18px; background: linear-gradient(180deg, #e4dcff 0 70%, #c9b8ff 70%); color: var(--deep); font: italic 600 17px/1.5 var(--sans);
+  box-shadow: 0 -4px 0 var(--e), 0 4px 0 var(--e), -4px 0 0 var(--e), 4px 0 0 var(--e), 10px 12px 0 rgba(8, 5, 30, .45); }
+blockquote b { color: var(--violet); }
+blockquote cite { display: block; margin-top: 6px; font: normal 10px/1.4 var(--pixel); color: var(--violet); }
+/* Texte surligné : en jeu, un bouclier */
+mark { padding: 0 3px; background: var(--gold); color: var(--deep); }
+
+/* ---------- Niveau 2 : la galerie du Nuage ---------- */
+body.lvl-2 { background: #1d1859 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' shape-rendering='crispEdges'%3E%3Crect x='10' y='14' width='2' height='2' fill='%23c9b8ff'/%3E%3Crect x='62' y='40' width='2' height='2' fill='%236ff0ff'/%3E%3Crect x='34' y='76' width='2' height='2' fill='%23ffffff' opacity='.6'/%3E%3Crect x='84' y='88' width='2' height='2' fill='%23c9b8ff' opacity='.7'/%3E%3C/svg%3E"); }
+.lvl-2 .hero { background: #4b3fb3 url("nuage-2046.svg") 62% bottom / cover no-repeat; }
+.lvl-2 .hero h1 { text-shadow: 5px 5px 0 var(--pink), 10px 10px 0 var(--indigo); }
+.lvl-2 .kicker { background: var(--lav); }
+.lvl-2 .ticker { background: var(--violet); text-shadow: 2px 2px 0 var(--indigo); border-color: var(--lav) var(--lav) var(--indigo); }
+.lvl-2 #salles { --e: var(--lav); }
+.lvl-2 #futur { --e: var(--pink); }
+.lvl-2 #reserve { --e: var(--gold); }
+.lvl-2 #livre { --e: var(--green); }
+.oeuvres { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 26px; margin: 4px; }
+.oeuvre { --e: var(--violet); padding: 12px 16px 6px; background: var(--deep); box-shadow: 0 -4px 0 var(--e), 0 4px 0 var(--e), -4px 0 0 var(--e), 4px 0 0 var(--e); }
+.oeuvre .annee { display: inline-block; margin: 0 0 8px; padding: 6px 8px 5px; font: 20px/1 var(--pixel); color: var(--deep); background: var(--cyan); }
+.oeuvre h3 { margin: 0 0 6px; font: 20px/1.25 var(--pixel); color: #fff; }
+.oeuvre p { margin: 0 0 10px; font-size: 15px; }
+.futur .oeuvre { --e: var(--pink); }
+.futur .oeuvre .annee { background: var(--pink); color: #fff; }
+.fiction { font: 10px/1 var(--pixel); color: var(--pink); }
+
+/* ---------- Niveau 3 : le Noyau, au lever du soleil ---------- */
+body.lvl-3 { background: #1d1846 linear-gradient(rgba(255, 79, 216, .13) 2px, transparent 2px) 0 0 / 64px 64px, linear-gradient(90deg, rgba(255, 79, 216, .13) 2px, transparent 2px) 0 0 / 64px 64px; background-color: #1d1846; }
+.lvl-3 .hero { background: #ff9a8a url("noyau-2046.svg") center bottom / cover no-repeat; }
+.lvl-3 .hero h1 { text-shadow: 5px 5px 0 var(--pink), 10px 10px 0 #7a3fc0; }
+.lvl-3 .kicker { background: var(--gold); }
+.lvl-3 .ticker { background: #7a3fc0; text-shadow: 2px 2px 0 var(--deep); border-color: var(--gold) var(--gold) var(--pink); }
+.lvl-3 #journal { --e: var(--cyan); }
+.lvl-3 #processus { --e: var(--pink); }
+.lvl-3 #redemarrage { --e: var(--gold); }
+.lvl-3 #console { --e: var(--green); }
+.lvl-3 #merci { --e: var(--lav); }
+.log { --e: var(--cyan); }
+.log code { color: var(--cyan); }
+.log .w { color: var(--gold); }
+.log .e { color: var(--pink); }
+.steps { --e: var(--gold); margin: 18px 4px; padding: 12px 14px 12px 40px; background: var(--deep); box-shadow: 0 -4px 0 var(--e), 0 4px 0 var(--e), -4px 0 0 var(--e), 4px 0 0 var(--e); }
+.steps li { margin: 4px 0; }
+.steps li::marker { color: var(--gold); font: 20px var(--pixel); }
+.roles td.ok { color: var(--green); }
+.roles td.ko { color: var(--pink); }
+
+/* Formulaires des niveaux 2 et 3 (livre d'or, console) : même style que les réglages */
+.mini fieldset { margin: 0 0 22px; padding: 16px 18px 18px; border: 2px dashed rgba(93, 255, 154, .5); display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px 26px; }
+.mini legend { padding: 0 8px; font: 10px/1 var(--pixel); color: var(--green); }
+.mini label { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mini input[type="text"] { padding: 6px 8px; border: 0; border-radius: 0; background: var(--deep); color: #fff; font: 15px var(--sans); box-shadow: 0 0 0 2px var(--cyan); }
+.mini input[type="range"] { accent-color: var(--pink); }
+.mini .check input { accent-color: var(--green); width: 18px; height: 18px; }
+.mini output { font: 20px/1 var(--pixel); color: var(--gold); }
+
+@media (max-width: 760px) {
+  .campagne { grid-template-columns: 1fr; }
+  .topbar .levels a { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

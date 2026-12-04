@@ -8,6 +8,7 @@
     platform: 'plateforme', checkpoint: 'drapeau', ladder: 'échelle', spring: 'trampoline',
     ice: 'glace', portal: 'téléporteur', wall: 'mur', brick: 'brique',
     chest: 'coffre', switch: 'case bonus', lift: 'ascenseur', bridge: 'pont de glace', disk: 'sauvegarde',
+    shield: 'bouclier', cloud: 'nuage rebondissant', laser: 'pont laser', conveyor: 'tapis roulant', popup: 'pop-up',
   };
   // Ordre = priorité : un élément prend le premier rôle qui lui correspond.
   const ROLE_DEFS = [
@@ -20,13 +21,16 @@
     ['wall', 'img, svg, video, canvas, iframe, picture, object, embed'],
     ['brick', 'td, th'],
     ['chest', 'details > summary'],
+    ['shield', 'mark'],
+    ['cloud', 'blockquote'],
+    ['laser', 'hr'],
     ['checkpoint', 'h1, h2, h3'],
-    ['platform', 'h4, h5, h6, p, pre, blockquote, form, fieldset, figure, figcaption, label, legend, summary, dt, dd, caption, nav, header, footer, aside, article, section, address, details, progress, meter, output'],
+    ['platform', 'h4, h5, h6, p, pre, form, fieldset, figure, figcaption, label, legend, summary, dt, dd, caption, nav, header, footer, aside, article, section, address, details, progress, meter, output'],
   ];
   P.SOLID = new Set(['wall', 'brick']);
   // Les liens aussi : on se pose dessus, puis ↑ pour se téléporter.
-  P.STANDABLE = new Set(['platform', 'checkpoint', 'ladder', 'spring', 'ice', 'portal', 'wall', 'brick', 'chest', 'lift', 'bridge', 'disk']);
-  P.PRIO = { spring: 4, chest: 3, lift: 3, ice: 3, bridge: 2, checkpoint: 2, brick: 1, wall: 1 };
+  P.STANDABLE = new Set(['platform', 'checkpoint', 'ladder', 'spring', 'ice', 'portal', 'wall', 'brick', 'chest', 'lift', 'bridge', 'disk', 'cloud', 'laser', 'conveyor', 'popup']);
+  P.PRIO = { spring: 4, cloud: 4, chest: 3, lift: 3, ice: 3, conveyor: 3, bridge: 2, popup: 2, laser: 2, checkpoint: 2, brick: 1, wall: 1 };
   P.LIFT_TRAVEL = 160;
 
   /* ---------- Styles calculés (mis en cache entre deux lectures « lourdes ») ---------- */
@@ -109,7 +113,7 @@
     const broken = s.broken, lifts = s.lifts;
 
     function add(el, role) {
-      if (byEl.has(el) || skip.has(el) || (broken && broken.has(el))) return;
+      if (byEl.has(el) || skip.has(el) || (broken && broken.has(el)) || (s.erased && s.erased.has(el))) return;
       if (el.closest('.pingu-ui, [data-pingu="none"]')) { skip.add(el); return; }
       const r = el.getBoundingClientRect();
       if (r.width < 6 || r.height < 1 || r.height < 4) return;
@@ -130,7 +134,7 @@
     // 1) rôles imposés par l'auteur : <div data-pingu="ladder">…
     root.querySelectorAll('[data-pingu]').forEach((el) => {
       const r = el.getAttribute('data-pingu');
-      if (P.ROLE_NAMES[r] && r !== 'disk' && r !== 'bridge') add(el, r);
+      if (P.ROLE_NAMES[r] && r !== 'disk' && r !== 'bridge' && r !== 'popup') add(el, r);
     });
     // 2) rôles déduits de la balise
     for (const [role, sel] of ROLE_DEFS) root.querySelectorAll(sel).forEach((el) => add(el, role));

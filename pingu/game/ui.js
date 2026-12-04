@@ -12,10 +12,11 @@
     document.body.appendChild(root);
     P.root = root;
     const hud = P.$('div', 'pg-hud',
-      '<div class="pg-hud-title"><span>PINGU-OS</span><output class="pg-time">0:00</output></div>' +
+      '<div class="pg-hud-title"><span>' + (P.cfg.level && P.cfg.level.n ? 'NIVEAU ' + P.cfg.level.n + '/' + (P.cfg.level.of || 3) : 'PINGU-OS') + '</span><output class="pg-time">0:00</output></div>' +
       '<div class="pg-hud-row"><span class="pg-hearts" aria-label="Cœurs"></span><span>★ <output class="pg-score">0</output></span></div>' +
       '<div class="pg-letters" aria-label="Lettres trouvées"></div>' +
       '<div class="pg-hud-row small"><span>mots remis</span><output class="pg-words">0/0</output></div>' +
+      '<div class="pg-hud-row small"><span>missions</span><output class="pg-mis" title="tous les mots · aucune chute · disquette secrète">☆☆☆</output></div>' +
       '<output class="pg-status"></output>' +
       '<div><button type="button" data-act="vision" aria-pressed="false">Vision (V)</button>' +
       '<button type="button" data-act="mute" aria-pressed="' + P.muted + '">Son (M)</button>' +
@@ -37,7 +38,7 @@
       hud, bubble, hint, diskArrow,
       hearts: hud.querySelector('.pg-hearts'), letters: hud.querySelector('.pg-letters'),
       score: hud.querySelector('.pg-score'), words: hud.querySelector('.pg-words'), time: hud.querySelector('.pg-time'),
-      status: hud.querySelector('.pg-status'),
+      status: hud.querySelector('.pg-status'), mis: hud.querySelector('.pg-mis'),
     };
     if (window.matchMedia && matchMedia('(pointer: coarse)').matches) buildTouch(root);
   };
@@ -64,13 +65,17 @@
     u.letters.innerHTML = s.letters.map((f) => '<span' + (f.taken ? ' class="got">' + P.esc(f.txt) : '>?') + '</span>').join('');
     u.score.textContent = s.score;
     u.words.textContent = s.restored + '/' + s.totalWords;
+    if (P.missions) {
+      const m = P.missions().map((x) => (x.ok ? '★' : '☆')).join('');
+      if (u.mis.textContent !== m) u.mis.textContent = m;
+    }
   };
   P.updateStatus = function () {
     const s = P.state, u = P.ui;
     if (!u) return;
     let txt = '';
     if (s.demo) txt = 'Démo · étape ' + (s.demo.i + 1) + '/' + s.demo.steps.length;
-    else if (s.boss && !s.boss.dead) txt = 'Virus GLITCH ' + '♥'.repeat(s.boss.hp);
+    else if (s.boss && !s.boss.dead) txt = P.bossName() + ' ' + '♥'.repeat(s.boss.hp);
     if (u.status.textContent !== txt) u.status.textContent = txt;
   };
 
@@ -203,7 +208,7 @@
     if (s.diskCd > 0) return;
     s.diskCd = 2.5;
     const missing = s.letters.filter((f) => !f.taken).length;
-    const why = missing ? 'Il manque ' + missing + ' lettre' + (missing > 1 ? 's' : '') + ' : ' + P.lettersString() : 'Le virus GLITCH bloque la sauvegarde !';
+    const why = missing ? 'Il manque ' + missing + ' lettre' + (missing > 1 ? 's' : '') + ' : ' + P.lettersString() : P.bossName() + ' bloque la sauvegarde !';
     t.out.textContent = why;
     t.el.classList.remove('deny');
     void t.el.offsetWidth;
@@ -249,7 +254,7 @@
     const s = P.state;
     if (!s.tab) return;
     const t = s.won ? '✔ Page sauvegardée · Pingu'
-      : (s.boss && !s.boss.dead ? '👾 GLITCH ' + '♥'.repeat(s.boss.hp) : '🐧 ' + s.letters.map((f) => (f.taken ? f.txt : '_')).join('')) + ' · Pingu';
+      : (s.boss && !s.boss.dead ? '👾 ' + P.bossName() + ' ' + '♥'.repeat(s.boss.hp) : '🐧 ' + s.letters.map((f) => (f.taken ? f.txt : '_')).join('')) + ' · Pingu';
     if (document.title !== t) document.title = t;
   };
   P.tabStop = function () {

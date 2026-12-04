@@ -10,7 +10,7 @@
     return {
       el, x, y, w: P.cfg.w, h: P.cfg.h, vx: 0, vy: 0, face: 1, ground: null, climb: null,
       slide: false, dive: false, flaps: 1, coyote: 0, buffer: 0, jumpHeld: false, flapT: 0,
-      invuln: 0, dropT: 0, dropEl: null, warp: 0, warped: false, warpTarget: null, dead: 0,
+      invuln: 0, shield: 0, dropT: 0, dropEl: null, warp: 0, warped: false, warpTarget: null, dead: 0,
       prevBottom: y + P.cfg.h, vyPre: 0, anim: 'idle',
     };
   };
@@ -86,6 +86,11 @@
   P.updatePlayer = function (pg, dt) {
     const c = P.cfg, I = P.input.held, H = P.input.hit, W = P.world, s = P.state, V = P.view;
     if (pg.invuln > 0) { pg.invuln -= dt; if (pg.invuln <= 0) pg.el.classList.remove('is-hurt'); }
+    if (pg.shield > 0) {
+      pg.shield -= dt;
+      pg.el.classList.toggle('is-shield-end', pg.shield < 1.5);
+      if (pg.shield <= 0) { pg.el.classList.remove('is-shield', 'is-shield-end'); P.say('Fin du bouclier <code>&lt;mark&gt;</code>.', 1.4); }
+    }
     if (pg.dropT > 0) { pg.dropT -= dt; if (pg.dropT <= 0) pg.dropEl = null; }
     s.hint = null;
 
@@ -115,6 +120,9 @@
       const it = W.byEl.get(pg.ground.el);
       if (it) { pg.ground = it; pg.y += it.dy; }
     }
+
+    // Le bandeau défilant (data-pingu="conveyor") est un tapis roulant : il emporte Pingu vers la gauche.
+    if (pg.ground && pg.ground.role === 'conveyor' && !pg.climb) pg.x -= (parseFloat(pg.ground.el.getAttribute('data-pingu-speed')) || 90) * dt;
 
     const dir = (I.right ? 1 : 0) - (I.left ? 1 : 0);
     const ladder = findLadder(pg);
@@ -273,12 +281,21 @@
         P.sfx('spring');
         P.poke(land.el, 'pingu-boing');
         P.tip('spring', 'Boing ! Les <code>&lt;' + P.tag(land.el) + '&gt;</code> sont des trampolines.');
+      } else if (land.role === 'cloud' && impact > 150 && !I.down) { // <blockquote> : un nuage tout mou qui renvoie Pingu en l'air
+        Object.assign(pg, { vy: -Math.max(c.jumpV * 1.05, impact * 0.85), ground: null, flaps: 1, jumpHeld: false });
+        s.stats.clouds++;
+        P.sfx('spring');
+        P.poke(land.el, 'pingu-boing');
+        P.tip('cloud', 'Pouf ! Une citation <code>&lt;blockquote&gt;</code> est un <b>nuage rebondissant</b> ☁');
       } else if (fresh) {
         if (impact > 380 && land.el) P.poke(land.el, 'pingu-land');
         const tag = '<code>&lt;' + P.tag(land.el) + '&gt;</code>';
         if (land.role === 'checkpoint') P.setCheckpoint(land, pg);
         else if (land.role === 'ice') P.tip('ice', 'Wiii ! Un ' + tag + ', c’est glissant comme la banquise. Essaie <kbd>↓</kbd> en courant !');
         else if (land.role === 'wall') P.tip('wall', 'Un ' + tag + ' : solide comme un iceberg.');
+        else if (land.role === 'laser') P.tip('laser', 'Un <code>&lt;hr&gt;</code> ! Ce séparateur devient un <b>pont laser</b>.');
+        else if (land.role === 'conveyor') P.tip('conveyor', 'Le bandeau qui défile est un <b>tapis roulant</b> : il t’emporte vers la gauche !');
+        else if (land.role === 'popup') P.tip('popupLand', 'Un pop-up posé : profites-en, il va bientôt se fermer !', 2.2);
         else if (land.role === 'lift') P.tip('lift', 'Un <code>&lt;input type="range"&gt;</code> : c’est un ascenseur ! Sa valeur suit l’altitude.');
         else if (land.role === 'chest') {
           if (impact > 150) P.openChest(land);

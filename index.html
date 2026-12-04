@@ -3,17 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Le pingouin prend la page ! · Pingu, la mascotte de KPS, en 2046</title>
+  <title>Le pingouin prend la page ! · Niveau 1 · Néo-Paris, an 2046</title>
   <meta name="description" content="An 2046 : Pingu, la mascotte de KPS, transforme cette page HTML en jeu de plateforme en pixel art. Chaque balise devient un élément de jeu. Défi KPS — Nuit de l'Info 2026.">
   <meta name="theme-color" content="#262435">
   <link rel="icon" href="assets/pingu-2046.svg" type="image/svg+xml">
   <link rel="preload" href="pingu/pixel-2046.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
+  <!-- Cette page est le niveau 1 d'une campagne de 3 pages (facultatif : sans cela, la page est un niveau seul). -->
+  <script>
+    window.PinguKPSConfig = {
+      level: { n: 1, of: 3, name: 'Néo-Paris', next: 'galerie.html', nextName: 'La galerie du Nuage', par: 180 },
+      bossType: 'glitch',
+    };
+  </script>
   <!-- La seule ligne à ajouter dans n'importe quelle page pour y inviter Pingu : -->
   <script src="pingu/pingu.js" defer></script>
   <script src="assets/site.js" defer></script>
 </head>
-<body id="top">
+<body id="top" class="lvl-1">
   <header class="topbar">
     <a class="brand" href="#histoire"><img src="assets/pingu-2046.svg" alt="" width="34" height="44"><span>PINGU-OS</span><small>v20.46</small></a>
     <nav aria-label="Sommaire">
@@ -25,24 +32,31 @@
         <li><a href="#integrer">Intégrer</a></li>
       </ul>
     </nav>
+    <nav aria-label="Niveaux">
+      <ol class="levels">
+        <li><a href="index.html" aria-current="page"><b>1</b> Néo-Paris</a></li>
+        <li><a href="galerie.html"><b>2</b> Galerie</a></li>
+        <li><a href="noyau.html"><b>3</b> Noyau</a></li>
+      </ol>
+    </nav>
   </header>
 
   <section class="hero" aria-labelledby="titre">
     <div class="hero-in">
       <div class="hero-text">
-        <p class="kicker">KPS · Nuit de l’Info 2026 · Néo-Paris, an 2046</p>
+        <p class="kicker">Niveau 1/3 · KPS · Nuit de l’Info 2026 · Néo-Paris, an 2046</p>
         <h1 id="titre">Le pingouin prend la page&nbsp;!</h1>
         <p class="lead">Un jeu de plateforme en pixels qui se joue <b>dans</b> la page que vous lisez. Les textes sont des plateformes, les boutons des trampolines, les listes des échelles… <b>Le niveau, c’est la page.</b></p>
         <p class="cta">
           <button type="button" class="btn big" data-pingu-start>▶ Jouer</button>
           <button type="button" class="btn big ghost" data-pingu-start="demo">Démo pas à pas</button>
         </p>
-        <p class="counter">Pages sauvées depuis 2046 : <span>004096</span> · Konami : ↑ ↑ ↓ ↓ ← → ← → B A</p>
+        <p class="counter">3 pages · 3 boss · Pages sauvées depuis 2046 : <span>004096</span> · Konami : ↑ ↑ ↓ ↓ ← → ← → B A</p>
       </div>
       <img class="hero-pingu" src="assets/pingu-2046.svg" alt="Pingu, la mascotte de KPS, en pixel art" width="136" height="176">
     </div>
   </section>
-  <div class="ticker" aria-hidden="true"><span>★ ALERTE : le virus GLITCH a piraté cette page ! ★ Pingu, la mascotte de KPS, chausse ses bottes à réaction ★ Retrouve les lettres P I N G U ★ Sauvegarde la page dans le Nuage ☁ ★</span></div>
+  <div class="ticker" aria-hidden="true" data-pingu="conveyor"><span>★ ALERTE : le virus GLITCH a piraté cette page ! ★ Pingu, la mascotte de KPS, chausse ses bottes à réaction ★ Retrouve les lettres P I N G U ★ Sauvegarde la page dans le Nuage ☁ ★ Prochain arrêt : la galerie du Nuage ★</span></div>
 
   <main>
     <section id="histoire" class="panel">
@@ -53,12 +67,14 @@
           <p>Pingu, la mascotte de KPS, chausse ses <b>bottes à réaction</b>. Il bondit de paragraphe en paragraphe, grimpe aux listes, rebondit sur les boutons et glisse sur les formulaires comme sur la banquise.</p>
           <ol class="acts">
             <li><b>Trouve les 5 lettres</b> P I N G U cachées dans la page (une dort dans un coffre).</li>
-            <li><b>Saute 3 fois</b> sur la tête de GLITCH, le virus.</li>
+            <li><b>Saute 3 fois</b> sur la tête de GLITCH, le virus… quand il vient de plonger.</li>
             <li><b>Sauvegarde la page dans le Nuage</b>, à la borne tout en bas. ☁</li>
           </ol>
-          <p class="note">Pas de game over&nbsp;: si Pingu a la tête qui tourne, il repart du dernier drapeau. Parfait pour jouer en famille.</p>
+          <blockquote>« Une page sauvée, c’est un pingouin heureux. »<cite>— proverbe de PINGU-OS</cite></blockquote>
+          <p>Puis la borne Nuage <b>téléporte Pingu au niveau suivant</b>&nbsp;: la <b>galerie du Nuage</b>, où SPAM-BOT noie le musée sous les pop-ups, et enfin le <b>Noyau</b>, où NULL, l’IA qui efface tout, attend le lever du soleil. Le score, les cœurs et le chrono voyagent avec lui.</p>
+          <p class="note">Pas de game over&nbsp;: si Pingu a la tête qui tourne, il repart du dernier drapeau. Parfait pour jouer en famille. Les plus forts visent les <mark>3 étoiles</mark> de chaque niveau.</p>
         </div>
-        <figure class="mascot">
+        <figure class="mascot" data-pingu-secret>
           <div class="duo">
             <img src="assets/kps-pingu-logo.png" alt="Logo de KPS : Pingu le pingouin dans un blason, trait dégradé bleu, violet et rouge" width="120" height="120">
             <img class="px" src="assets/pingu-2046.svg" alt="Le même Pingu, dessiné en pixels pour 2046" width="68" height="88">
@@ -82,6 +98,14 @@
           <p>Jamais joué&nbsp;? La <b>démo pas à pas</b> te fait essayer chaque geste toi-même, un par un, sur les vraies balises de cette page. Deux minutes, et tu sais tout.</p>
           <p><button type="button" class="btn" data-pingu-start="demo">Lancer la démo</button></p>
           <p class="note">Rien à installer&nbsp;: ça marche dans le navigateur, au clavier, à la manette ou au doigt (des boutons tactiles apparaissent sur téléphone).</p>
+        </div>
+      </div>
+      <div class="body">
+        <p><b>La campagne</b>&nbsp;: trois pages, trois boss de plus en plus coriaces. Chaque niveau compte <b>3 étoiles</b>&nbsp;: remettre tous les mots, ne jamais tomber, trouver la <b>disquette rétro</b> cachée. Le chrono donne une médaille d’or, d’argent ou de bronze.</p>
+        <div class="campagne">
+          <a class="lvl-card" href="index.html"><span class="shot n1"></span><strong>1 · Néo-Paris</strong><span>La ville néon au crépuscule. Boss&nbsp;: GLITCH, 3 PV.</span></a>
+          <a class="lvl-card" href="galerie.html"><span class="shot n2"></span><strong>2 · La galerie du Nuage</strong><span>Le musée des réussites du Web. Boss&nbsp;: SPAM-BOT, 4 PV.</span></a>
+          <a class="lvl-card" href="noyau.html"><span class="shot n3"></span><strong>3 · Le Noyau</strong><span>L’aube de 2046. Boss&nbsp;: NULL, 5 PV et une phase&nbsp;2.</span></a>
         </div>
       </div>
     </section>
@@ -108,8 +132,12 @@
             <tr><td><code>checkbox</code> <code>radio</code></td><td>case bonus</td><td>se coche et fait pleuvoir des poissons</td></tr>
             <tr><td><code>range</code></td><td>ascenseur</td><td>sa valeur suit l’altitude</td></tr>
             <tr><td>texte surligné</td><td>pont de glace</td><td>créé à la souris</td></tr>
+            <tr><td><code>&lt;mark&gt;</code></td><td>bouclier</td><td>touche-le&nbsp;: 6 secondes d’invincibilité</td></tr>
+            <tr><td><code>&lt;blockquote&gt;</code></td><td>nuage rebondissant</td><td>pouf&nbsp;! il te renvoie en l’air</td></tr>
+            <tr><td><code>&lt;hr&gt;</code></td><td>pont laser</td><td>un séparateur où l’on marche</td></tr>
+            <tr><td>bandeau défilant</td><td>tapis roulant</td><td>il t’emporte vers la gauche</td></tr>
             <tr><td>mots du texte</td><td>mots échappés</td><td>saute dessus&nbsp;: ils rentrent dans leur phrase</td></tr>
-            <tr><td><code>&lt;h1&gt;</code></td><td>boss</td><td>GLITCH pirate le titre, 3 sauts pour l’effacer</td></tr>
+            <tr><td><code>&lt;h1&gt;</code></td><td>boss</td><td>GLITCH, SPAM-BOT ou NULL pirate le titre&nbsp;; saute-lui dessus après son plongeon</td></tr>
             <tr><td><code>&lt;form&gt;</code> <code>&lt;progress&gt;</code></td><td>borne Nuage</td><td>la page y est sauvegardée pour de bon</td></tr>
           </tbody>
         </table>
@@ -159,7 +187,7 @@
     <p class="badges" aria-label="Badges">
       <span class="badge b1">HTML<br>2046</span><span class="badge b2">Dessiné<br>en pixels</span><span class="badge b3">Anti-<br>GLITCH</span><span class="badge b4">Pingu<br>inside</span><span class="badge b5">Vu en<br>16K</span>
     </p>
-    <p><a href="#top">↑ Retour en haut</a> · <a href="#demo">Comment jouer</a> · <a href="#balises">Les balises</a></p>
+    <p><a href="#top">↑ Retour en haut</a> · <a href="#demo">Comment jouer</a> · <a href="#balises">Les balises</a> · <a href="galerie.html">Niveau 2 →</a></p>
     <p class="small">Défi « Le pingouin prend la page ! » de KPS — Nuit de l’Info 2026, une histoire qui se passe en 2046. HTML, CSS et JavaScript, sans dépendance ni fichier son&nbsp;: Pingu, la ville et la police pixel sont dessinés par le code. Pingu et le logo sont la propriété de KPS. Code sous licence MIT.</p>
   </footer>
 </body>

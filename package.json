@@ -1,7 +1,7 @@
 {
   "name": "pingouin-prend-la-page",
-  "version": "3.0.0",
-  "description": "An 2046 : Pingu, la mascotte de KPS, transforme n'importe quelle page HTML en jeu de plateforme en pixel art. Défi KPS — Nuit de l'Info 2026.",
+  "version": "4.0.0",
+  "description": "An 2046 : Pingu, la mascotte de KPS, transforme n'importe quelle page HTML en jeu de plateforme en pixel art, une campagne de 3 pages et 3 boss. Défi KPS — Nuit de l'Info 2026.",
   "private": true,
   "license": "MIT",
   "scripts": {
